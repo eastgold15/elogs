@@ -59,5 +59,6 @@
     "editor.defaultFormatter": "biomejs.biome"
   },
   "biomeInspector.publishToProblems": false,
-  "biomeInspector.scanScope": "allWorkspaceFolders"
+  "biomeInspector.scanScope": "allWorkspaceFolders",
+  "biomeInspector.scanMode": "manual"
 }

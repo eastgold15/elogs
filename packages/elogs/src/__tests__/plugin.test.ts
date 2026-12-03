@@ -115,6 +115,55 @@ describe("onError 不劫持", () => {
     expect(body.code).toBe("PAYMENT_REQUIRED");
     expect(body.status).toBe(402);
   });
+
+  it("用户的 .onError(Class, fn) 仍能自定义响应", async () => {
+    class MyErr extends Error {}
+
+    const app = new Elysia()
+      .use(createElogs({ config: { disableInternalLogger: true } }))
+      // 注意：Elysia 2 的 .onError 必须在路由注册**之前**声明
+      .onError(MyErr, () => new Response("handled", { status: 422 }))
+      .get("/custom", () => {
+        throw new MyErr("boom");
+      });
+
+    const res = await handle(app, "/custom");
+    expect(res.status).toBe(422);
+    expect(await res.text()).toBe("handled");
+  });
+
+  it("用户的 .onError 抢先 return 时，插件仍然记录了错误日志", async () => {
+    class MyErr extends Error {}
+    const logged: Record<string, unknown>[] = [];
+
+    const app = new Elysia()
+      .use(
+        createElogs({
+          config: { disableInternalLogger: true },
+          transports: [
+            {
+              log: (_level, _msg, meta) => {
+                if (meta) {
+                  logged.push(meta);
+                }
+              },
+            },
+          ],
+        })
+      )
+      .onError(MyErr, () => new Response("handled", { status: 422 }))
+      .get("/custom", () => {
+        throw new MyErr("boom");
+      });
+
+    const res = await handle(app, "/custom");
+    expect(res.status).toBe(422);
+
+    // 错误日志不能因为用户 handler 抢先 return 而丢失
+    expect(logged.length).toBe(1);
+    expect(logged[0]?.status).toBe(422);
+    expect(logged[0]?.message).toBe("boom");
+  });
 });
 
 // ============================================================

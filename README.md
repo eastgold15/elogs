@@ -6,6 +6,15 @@
   >
 </div>
 
+```ts
+const app = new Elysia()
+  .use(createElogs()) // ← 插件放最前
+  .use(authPlugin) // 其他插件在后
+  .use(userPlugin)
+  .onError(PaymentRequired, handler) // 用户的自定义错误处理
+  .get("/", () => "ok");
+```
+
 ## Packages
 
 - [`@eastgold15/elogs`](./packages/elogs/README.md) — Elysia 2.0 logger plugin
