@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/eastgold15/elogs/compare/elogs-v2.0.0...elogs-v2.1.0) (2026-12-03)
+
+
+### Features
+
+* update package dependencies and improve logging functionality ([f2fd5f5](https://github.com/eastgold15/elogs/commit/f2fd5f521cdfc7dde66c3516f3b11caf33ced913))
+
 ## [2.0.1](https://github.com/eastgold15/elogs/compare/elogs-v2.0.0...elogs-v2.0.1) (2026-12-03)
 
 ### Bug Fixes
