@@ -1,11 +1,12 @@
-import { defineConfig } from "tsup";
+import { defineConfig } from "tsdown";
 
 export default defineConfig({
   clean: true,
   dts: true,
   entry: ["src/index.ts", "src/otel.ts", "src/ai.ts"],
-  external: ["elysia", "chalk", "pino", "pino-pretty"],
   format: ["esm"],
-  splitting: true,
   target: "es2020",
+  deps: {
+    neverBundle: ["elysia", "chalk"],
+  },
 });

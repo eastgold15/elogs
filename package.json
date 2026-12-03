@@ -6,7 +6,6 @@
     "packages/*"
   ],
   "scripts": {
-    "bench": "turbo run bench",
     "build": "turbo run build",
     "bump-deps": "bunx npm-check-updates --deep -u && bun install",
     "bump-ui": "cd apps/docs && bunx --bun shadcn add --all --overwrite && bunx --bun shadcn migrate --yes radix",
@@ -35,7 +34,7 @@
     "typescript": "^7.0.2",
     "ultracite": "8.3.2"
   },
-  "packageManager": "bun@1.3.14",
+  "packageManager": "bun@1.4.5",
   "engines": {
     "node": ">=24"
   },

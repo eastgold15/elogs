@@ -13,7 +13,7 @@
  * - 错误继续以原 error 形态传播(用户 .error 看到的是原引用)
  */
 
-import { type CreateElogs, globalLogger, pino } from "@eastgold15/elogs";
+import { type CreateElogs, globalLogger } from "@eastgold15/elogs";
 import { problem } from "elysia";
 
 /** Mock Drizzle error class — mirrors drizzle-orm's `DrizzleError` shape (name
@@ -97,10 +97,10 @@ export const dbRouter = <App extends CreateElogs>(app: App) =>
      * 用于模块顶层 banner / 后台任务 / DB 层独立调用
      */
     .get("/demo/db-error/pino", () => {
-      pino.info(
-        { source: "demo" },
-        "Direct pino call — bypasses emit pipeline"
-      );
+      // pino.info(
+      //   { source: "demo" },
+      //   "Direct pino call — bypasses emit pipeline"
+      // );
       return { ok: true };
     })
 

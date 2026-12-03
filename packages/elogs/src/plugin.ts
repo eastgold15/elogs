@@ -110,20 +110,6 @@ export const createElogs = (rawOptions: CreateElogsOptions = {}) => {
     return "INFO";
   };
 
-  /** 从 error 提取 status；缺失返回 undefined。 */
-  const extractErrorStatus = (error: unknown): number | undefined => {
-    if (!error || typeof error !== "object") {
-      return;
-    }
-    const { status } = error as { status?: unknown };
-    if (typeof status === "number") {
-      return status;
-    }
-    if (typeof status === "string") {
-      return getStatusCode(status);
-    }
-  };
-
   const extractErrorMessage = (error: unknown): string =>
     error instanceof Error ? error.message : String(error);
 

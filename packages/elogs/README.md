@@ -46,7 +46,7 @@ app.use(
         "🦊 {now} {level} {duration} {method} {pathname} {status} {message} {ip}",
       logFilePath: "./logs/example.log",
       logRotation: {
-        maxSize: "10m",
+        maxSize: "10M",
         interval: "1d",
         maxFiles: "7d",
         compress: true,

@@ -54,7 +54,8 @@
         "noUnknownPseudoClass": "off",
         "noUnusedFunctionParameters": "off",
         "noUnusedPrivateClassMembers": "off",
-        "useImageSize": "off"
+        "useImageSize": "off",
+        "noUnresolvedImports": "off"
       }
     }
   },
