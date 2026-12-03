@@ -1,34 +1,24 @@
 /**
  * 全局 Logger 实例管理
  *
- * 负责创建和管理全局唯一的 Logger 实例,供整个应用使用。
- * 导出三个核心 API:
- * - `globalLogger` — 包装后的 GlobalLogger(请求作用域内走完整 emit,作用域外降级为 pino)
- * - `pino`        — 顶层 pino 实例,用于无 request 场景直接记录日志
- * - `initGlobalLogger` / `resetGlobalLogger` / `getGlobalLogger` / `isGlobalLoggerInitialized`
+ * 导出两个核心 API:
+ * - `globalLogger` — 请求作用域内走完整 emit，作用域外降级为 pail 直接输出
+ * - `initGlobalLogger` / `setGlobalLogger` / `getGlobalLogger` / `isGlobalLoggerInitialized`
  *
  * @example
- * // 在任意文件中使用
- * import { globalLogger, pino } from '@eastgold15/elogs';
+ * import { globalLogger } from '@eastgold15/elogs';
  *
  * // 请求作用域内(路由 handler / 中间件 / hook)
  * globalLogger.info('User logged in');
  *
  * // 错误处理 —— Error 实例自动 unwrap
  * try { ... } catch (err) { globalLogger.error(err); }
- *
- * // 模块顶层 / 后台任务 —— 直接用顶层 pino
- * pino.info('Module loaded');
  */
 
+import { createPail } from "@visulima/pail";
 import { createRequestContextStore } from "./context/request-context";
 import { requestStorage } from "./context/storage";
-import type {
-  CreateElogsOptions,
-  GlobalLogger,
-  Logger,
-  Pino,
-} from "./interfaces";
+import type { CreateElogsOptions, GlobalLogger, Logger } from "./interfaces";
 import { createLogger } from "./logger";
 
 let globalLoggerImpl: GlobalLogger | undefined;
@@ -36,12 +26,14 @@ const globalContextStore = createRequestContextStore();
 let hasWarnedNoRequest = false;
 
 /**
- * Requests that have been explicitly logged via `globalLogger` (i.e. caller
- * emitted a custom log line). The plugin's afterHandle hook checks this
- * WeakSet in addition to its own per-instance one, so that emitting through
- * `globalLogger` suppresses the auto access log the same way emitting
- * through the per-instance `logger` does.
- *
+ * 作用域外降级用的 pail 实例（无需 request，直接输出）
+ * @internal
+ */
+const fallbackPail = createPail();
+
+/**
+ * Requests that have been explicitly logged via `globalLogger`.
+ * The plugin's afterHandle hook checks this WeakSet to suppress the auto access log.
  * @internal
  */
 export const globalCustomLoggedRequests = new WeakSet<Request>();
@@ -69,32 +61,29 @@ const warnOnceNoRequest = (method: string) => {
   }
   hasWarnedNoRequest = true;
   console.warn(
-    `[elogs] globalLogger.${method}() called outside request scope, falling back to pino. ` +
-      "If you want full emit (file/transports/console format), call from inside a route handler."
+    `[elogs] globalLogger.${method}() called outside request scope, falling back to pail. ` +
+      "If you want full emit (file/transports/format), call from inside a route handler."
   );
 };
 
 const wrap = (logger: Logger): GlobalLogger => {
-  const emit = (
+  const emitScoped = (
     method: "info" | "warn" | "debug",
     message: string,
     context?: Record<string, unknown>
   ) => {
     const request = requestStorage.getStore();
     if (request) {
-      // 标记:globalLogger 在请求作用域内的 emit 应当像 per-instance logger
-      // 一样,抑制 plugin 的 afterHandle 自动访问日志
       globalCustomLoggedRequests.add(request);
       logger[method](request, message, context);
     } else {
       warnOnceNoRequest(method);
-      // 降级路径走顶层 pino(也可走 logger.pino,等价;顶层更直观)
-      logger.pino[method](context ?? {}, message);
+      fallbackPail[method](message, context ?? {});
     }
   };
 
   return {
-    debug: (message, context) => emit("debug", message, context),
+    debug: (message, context) => emitScoped("debug", message, context),
     error: (message, context) => {
       const { message: msg, context: ctx } = unwrapError(message, context);
       const request = requestStorage.getStore();
@@ -103,7 +92,7 @@ const wrap = (logger: Logger): GlobalLogger => {
         logger.error(request, msg, ctx);
       } else {
         warnOnceNoRequest("error");
-        logger.pino.error(ctx, msg);
+        fallbackPail.error(msg, ctx);
       }
     },
     getContext: () => {
@@ -114,7 +103,7 @@ const wrap = (logger: Logger): GlobalLogger => {
       warnOnceNoRequest("getContext");
       return {};
     },
-    info: (message, context) => emit("info", message, context),
+    info: (message, context) => emitScoped("info", message, context),
     mergeContext: (partial) => {
       const request = requestStorage.getStore();
       if (request) {
@@ -123,63 +112,20 @@ const wrap = (logger: Logger): GlobalLogger => {
         warnOnceNoRequest("mergeContext");
       }
     },
-    warn: (message, context) => emit("warn", message, context),
+    warn: (message, context) => emitScoped("warn", message, context),
   };
 };
 
-/**
- * 顶层 pino 导出 —— 直接拿到底层 pino 实例,**不需要**请求作用域。
- *
- * 适用于:
- * - 模块初始化时的 banner / startup log
- * - 后台任务、调度任务、WebSocket 关闭钩子等无 request 场景
- * - DB 层独立调用(不经过 Elysia handler)
- *
- * 必须在 `initGlobalLogger()` 或 `createElogs()` 调用之后访问,否则为 undefined。
- *
- * - 模块初始化时(`createElogs()` 未被调用前)`pino` 已就绪,直接可用
- * - 后续 `initGlobalLogger()` / `createElogs()` 会用配置过的 logger 覆盖
- *   这个占位实例,确保所有路径(`globalLogger` + 顶层 `pino`)走同一份配置
- * - 若初始化失败(例如 `pino` 包没装上)则回退到 `undefined`,调用方需自行判空
- *
- * @example
- * ```ts
- * import { pino } from "@eastgold15/elogs";
- * pino.info("module loaded");
- * ```
- *
- * @public
- */
-export let pino: Pino = (() => {
-  try {
-    // 模块加载时立刻建一个 minimal logger,让顶层 `pino` 不会 undefined
-    // —— 真正的 logger 会在 initGlobalLogger() / createElogs() 时被覆盖
-    return createLogger({}, undefined, globalContextStore).pino;
-  } catch {
-    // pino 缺失或 createLogger 异常时,允许顶层 `pino` 为 undefined
-    return undefined as unknown as Pino;
-  }
-})();
-
-/** 全局 Logger 实例,通过 `import { globalLogger } from "@eastgold15/elogs"` 拿到。
- *
- * @public
- */
+/** 全局 Logger 实例。@public */
 export let globalLogger: GlobalLogger;
 
-/** Replaces the active global logger implementation (e.g. in custom bootstraps).
- *
- * @public
- */
+/** 替换全局 logger 实现（自定义 bootstrap 场景）。@public */
 export const setGlobalLogger = (impl: GlobalLogger) => {
   globalLogger = impl;
   globalLoggerImpl = impl;
 };
 
-/** Initializes the top-level `pino` + `globalLogger` exports.
- *
- * @public
- */
+/** 初始化全局 logger。@public */
 export const initGlobalLogger = (
   options: CreateElogsOptions = {},
   contextStore = globalContextStore
@@ -189,37 +135,23 @@ export const initGlobalLogger = (
     return globalLoggerImpl;
   }
   const logger = createLogger(options, undefined, contextStore);
-  // 同时初始化顶层 pino 导出和 globalLogger,让用户既能 `import { pino }`
-  // 也能 `import { globalLogger }` 直接用
-  ({ pino } = logger);
   const impl = wrap(logger);
   setGlobalLogger(impl);
   return impl;
 };
 
-/**
- * @internal
- * 检查全局 Logger 是否已初始化
- */
+/** @internal */
 export const isGlobalLoggerInitialized = (): boolean =>
   globalLoggerImpl !== undefined;
 
-/**
- * @internal
- * 重置全局 Logger(主要用于测试)
- */
+/** @internal — 主要用于测试 */
 export const resetGlobalLogger = (): void => {
   globalLoggerImpl = undefined;
   globalLogger = undefined as unknown as GlobalLogger;
-  pino = undefined as unknown as Pino;
-  // 一起清掉 no-scope warn 标志位,避免上一个测试的 warn 泄漏到下一个测试
   hasWarnedNoRequest = false;
 };
 
-/**
- * @internal
- * 获取全局 Logger,如果未初始化则抛出错误
- */
+/** @internal */
 export const getGlobalLogger = (): GlobalLogger => {
   if (!globalLoggerImpl) {
     throw new Error(

@@ -1,6 +1,6 @@
 [**@eastgold15/elogs**](../README.md)
 
-***
+---
 
 [@eastgold15/elogs](../README.md) / httpError
 
@@ -8,7 +8,7 @@
 
 > **httpError**(`status`, `detail?`, `extensions?`): `HTTPError`
 
-Defined in: [packages/elogs/src/errors.ts:134](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/errors.ts#L134)
+Defined in: [packages/elogs/src/errors.ts:134](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/errors.ts#L134)
 
 创建一个 HTTPError 实例,匿名类继承避免污染全局命名空间。
 

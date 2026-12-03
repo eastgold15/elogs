@@ -6,7 +6,7 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore
-    labels: [dependencies, npm]
+    labels: [ dependencies, npm ]
 
   - package-ecosystem: github-actions
     directory: /
@@ -14,4 +14,4 @@ updates:
       interval: monthly
     commit-message:
       prefix: ci
-    labels: [dependencies, github-actions]
+    labels: [ dependencies, github-actions ]

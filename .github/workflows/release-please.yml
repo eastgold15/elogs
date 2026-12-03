@@ -14,13 +14,13 @@ name: release-please
 # 名字: NPMTOKEN,值: `npm token create` 生成的 publish token(需 Bypass 2FA)。
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch: # 允许手动触发重跑
 
 permissions:
-  contents: write       # 推送版本变更提交与 Git 标签
-  pull-requests: write  # 开/更新 Release PR
-  id-token: write       # npm provenance (即使走 token 也要)
+  contents: write # 推送版本变更提交与 Git 标签
+  pull-requests: write # 开/更新 Release PR
+  id-token: write # npm provenance (即使走 token 也要)
 
 jobs:
   release-please:

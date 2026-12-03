@@ -31,30 +31,30 @@ Swagger UI: `http://localhost:3001/swagger`
 
 ```ts
 createElogs({
-  preset: 'dev',
+  preset: "dev",
   config: {
-    service: 'elysia-demo',
-    logFilePath: './logs/example.log',
+    service: "elysia-demo",
+    logFilePath: "./logs/example.log",
     ip: true,
-    autoRedact: true
-  }
-})
+    autoRedact: true,
+  },
+});
 ```
 
 ## Routes
 
-| Method | Path | What it shows |
-|--------|------|----------------|
-| GET | `/` | Welcome |
-| GET | `/checkout` | Request context on access log |
-| POST | `/chat` | `mergeAIMetrics` → `context.ai` |
-| GET | `/trace` | `injectTraceContext` (needs active OTel span for IDs) |
-| WS | `/ws` | `createWsHandlerWrapper` lifecycle + context on socket |
-| GET | `/status/:code` | Status-based log levels |
-| GET | `/pino` | Direct Pino from store |
-| GET | `/custom` | Custom `logger.info` with context |
-| GET | `/boom` | Error logging |
-| GET | `/auto-redact` | PII redaction in logs |
+| Method | Path            | What it shows                                          |
+| ------ | --------------- | ------------------------------------------------------ |
+| GET    | `/`             | Welcome                                                |
+| GET    | `/checkout`     | Request context on access log                          |
+| POST   | `/chat`         | `mergeAIMetrics` → `context.ai`                        |
+| GET    | `/trace`        | `injectTraceContext` (needs active OTel span for IDs)  |
+| WS     | `/ws`           | `createWsHandlerWrapper` lifecycle + context on socket |
+| GET    | `/status/:code` | Status-based log levels                                |
+| GET    | `/pino`         | Direct Pino from store                                 |
+| GET    | `/custom`       | Custom `logger.info` with context                      |
+| GET    | `/boom`         | Error logging                                          |
+| GET    | `/auto-redact`  | PII redaction in logs                                  |
 
 ### Quick curls
 

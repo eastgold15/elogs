@@ -81,7 +81,7 @@ Use slightly less padding on the icon side to make the button feel balanced. A r
 <button className="pl-4 pr-3.5 flex items-center gap-2">
   <span>Continue</span>
   <ArrowRightIcon />
-</button>
+</button>;
 ```
 
 ### Play Button Triangles
@@ -111,7 +111,7 @@ Some icons have uneven visual weight. The best fix is adjusting the SVG directly
 // Fallback — adjust with margin
 <span className="ml-px">
   <StarIcon />
-</span>
+</span>;
 ```
 
 ## Shadows Instead of Borders
@@ -167,13 +167,13 @@ Apply the variable and add `transition-[box-shadow]` for a smooth hover:
 
 ### When to Use Shadows vs. Borders
 
-| Use shadows | Use borders |
-| --- | --- |
-| Cards, containers with depth | Dividers between list items |
-| Buttons with bordered styles | Table cell boundaries |
+| Use shadows                           | Use borders                             |
+| ------------------------------------- | --------------------------------------- |
+| Cards, containers with depth          | Dividers between list items             |
+| Buttons with bordered styles          | Table cell boundaries                   |
 | Elevated elements (dropdowns, modals) | Form input outlines (for accessibility) |
-| Elements on varied backgrounds | Hairline separators in dense UI |
-| Hover/focus states for lift effect | |
+| Elements on varied backgrounds        | Hairline separators in dense UI         |
+| Hover/focus states for lift effect    |                                         |
 
 ## Image Outlines
 
@@ -211,7 +211,7 @@ img {
   className="outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
   src={src}
   alt={alt}
-/>
+/>;
 ```
 
 Use `outline-black/10` and `outline-white/10` specifically — not `outline-slate-*`, `outline-zinc-*`, `outline-neutral-*`, or any tinted scale.
@@ -248,7 +248,7 @@ Interactive elements should prefer a 44×44px hit area for touch or mobile conte
 ```tsx
 <button className="relative size-5 after:absolute after:top-1/2 after:left-1/2 after:size-11 after:-translate-1/2">
   <CheckIcon />
-</button>
+</button>;
 ```
 
 ### Collision Rule

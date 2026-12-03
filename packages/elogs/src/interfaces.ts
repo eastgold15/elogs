@@ -1,26 +1,13 @@
 /**
  * createElogs 2.0 — 公共类型
  *
- * 适配 Elysia 2.0(2.0.0-exp.62) + 上游 main (b173c44) 吸收:
- * - 单 emit 管道 (filter→context merge→redact→transports→file→console)
- * - FileSink 句柄缓存 + 批写
- * - lazy pino via Proxy
+ * 适配 Elysia 2.0:
+ * - 单 emit 管道 (filter→context merge→transports)
+ * - pail (@visulima/pail) 承担 console/file/redact
  * - requestStartTimes WeakMap(per-request 时序)
  * - AsyncLocalStorage request-scoped logger
  * - request-id 中间件
- * - RFC 9457 错误桥接
  */
-
-import type {
-  Logger as PinoLogger,
-  LoggerOptions as PinoLoggerOptions,
-} from "pino";
-
-/**
- * Pino Logger 实例类型
- * @internal
- */
-export type Pino = PinoLogger<never, boolean>;
 
 /**
  * 日志级别
@@ -110,19 +97,6 @@ export interface LogFilter {
 }
 
 /**
- * Pino 配置(createElogs 透传)
- * @internal
- */
-export interface PinoConfig {
-  /** 显式禁用 pino(测试中常用) */
-  enabled?: boolean;
-  /** Pretty 打印(pino-pretty) */
-  prettyPrint?: boolean;
-  /** 其他 pino options 透传 */
-  [key: string]: unknown;
-}
-
-/**
  * 启动消息配置
  * @internal
  */
@@ -138,14 +112,8 @@ export interface StartupConfig {
  * @internal
  */
 export interface FormatConfig {
-  /** 是否启用彩色输出，默认 `true`（仅 TTY） */
-  colors?: boolean;
   /** 是否在日志中显示请求 IP，默认 `false` */
   showIp?: boolean;
-  /** 自定义日志模板 */
-  template?: string;
-  /** 时间戳格式，如 `'yyyy-mm-dd HH:MM:ss.SSS'` */
-  timestamp?: string;
 }
 
 /**
@@ -180,36 +148,6 @@ export interface ErrorConfig {
 }
 
 /**
- * 错误翻译器接口 —— 把任意错误转换为更合适的 Error 实例
- *
- * 用法见 `translator/drizzle.ts`(`translateDrizzleError`)
- * 和 `plugin.ts` 的 `autoTranslate.custom` 配置。
- * @internal
- */
-export type ErrorTranslator = {
-  /** 判断是否能处理该 error */
-  canHandle: (error: unknown) => boolean;
-  /** 翻译为新的 Error(通常是 HTTPError / 自定义 Error 子类) */
-  translate: (error: unknown) => Error;
-};
-
-/**
- * 自动翻译配置 —— 在单点 onError 钩子里跑一组 translator,
- * 翻译后的 error 决定日志级别和记录内容,但**不**改变错误传播。
- *
- * **关键不变量**:翻译只影响日志输出,不劫持错误处理流程。错误继续
- * 以原 error 形态传播,用户的 `.error(MyClass, fn)` / Elysia 默认
- * `application/problem+json` 响应都不受影响。
- * @internal
- */
-export interface AutoTranslateConfig {
-  /** 用户自定义 translator(在内置之后执行,优先匹配) */
-  custom?: ErrorTranslator[];
-  /** 启用的 DB 类型,选择内置 translator 集合 */
-  db: "drizzle";
-}
-
-/**
  * 新版(上游 main)配置 — 所有 createElogs 行为参数集中在 `config` 字段下。
  * 同时保留 root-level 字段(legacy + 旧测试)以便向后兼容。
  * @public
@@ -217,10 +155,6 @@ export interface AutoTranslateConfig {
 export interface ElogsConfig {
   /** 自动 redact 敏感信息(headers, body, query string) */
   autoRedact?: boolean;
-  /** 上下文树展开深度(默认 1) */
-  contextDepth?: number;
-  /** 自定义日志格式模板,支持 token:`{now}` `{level}` `{duration}` `{method}` `{pathname}` `{status}` `{message}` `{ip}` `{context}` `{query}` `{statusText}` `{requestId}` `{service}` `{speed}` 等 */
-  customLogFormat?: string;
   /** 禁用文件日志(即使有 logFilePath) */
   disableFileLogging?: boolean;
   /** 禁用内置控制台 logger */
@@ -243,16 +177,12 @@ export interface ElogsConfig {
   logQueryParams?: boolean;
   /** 日志轮转 */
   logRotation?: LogRotationConfig;
-  /** Pino 配置 */
-  pino?: PinoConfig;
   /** 自定义 redact key 列表(合并到默认敏感 key) */
   redactKeys?: string[];
   /** request-id 跟踪 */
   requestId?: boolean | RequestIdConfig;
   /** 服务名(显示在日志中) */
   service?: string;
-  /** 显示上下文树(默认 true) */
-  showContextTree?: boolean;
   /** 显示 IP(等价于 ip) */
   showIp?: boolean;
   /** 是否显示启动消息 */
@@ -261,8 +191,6 @@ export interface ElogsConfig {
   slowThreshold?: number;
   /** 启动消息格式 */
   startupMessageFormat?: "simple" | "banner";
-  /** 时间戳格式或 { format } */
-  timestamp?: string | { format: string };
   /** 透传 transport 列表(emit 用;`transports` 也可以在 root,但 emit 只看 config) */
   transports?: Transport[];
   /** Transport 错误节流窗口(ms) */
@@ -270,8 +198,8 @@ export interface ElogsConfig {
   /**
    * 启用 AsyncLocalStorage,让 `useLogger()` 在深调用栈拿得到 logger。
    *
-   * **实现细节**:在 Elysia 2 的 `.request()` 钩子内用 `loggerStorage.enterWith(...)`
-   * 设置 scope。这会**透传**到后续的路由 handler / `.afterHandle()`(只要 Elysia
+   * **实现细节**:在 Elysia 2 的 `.onRequest()` 钩子内用 `loggerStorage.enterWith(...)`
+   * 设置 scope。这会**透传**到后续的路由 handler / `.onAfterHandle()`(只要 Elysia
    * 自己在它们之间不再额外 `als.run()`)。
    *
    * **限制**:
@@ -283,8 +211,6 @@ export interface ElogsConfig {
    * 不依赖 ALS);`useLogger()` 仅在"想拿 logger 但不想改签名"的便利场景使用。
    */
   useAsyncLocalStorage?: boolean;
-  /** 启用彩色输出(默认 true 仅 TTY) */
-  useColors?: boolean;
   /** 只使用 transports,禁用控制台 + 文件 */
   useTransportsOnly?: boolean;
   /** 极慢请求阈值(ms),超过显示更严重标记 */
@@ -299,8 +225,6 @@ export interface ElogsConfig {
  * @public
  */
 export interface CreateElogsOptions {
-  /** 自动翻译错误:在单点 onError 钩子里跑 translator 链 */
-  autoTranslate?: AutoTranslateConfig;
   /** 新版配置块 */
   config?: ElogsConfig;
   /** 错误处理配置 */
@@ -311,8 +235,6 @@ export interface CreateElogsOptions {
   format?: FormatConfig;
   /** 日志级别过滤 (root-level 别名,等价于 `config.logFilter.level`) */
   logLevel?: LogLevel[];
-  /** Pino Logger 原生配置透传(legacy) */
-  pino?: PinoLoggerOptions;
   /**
    * 预设,应用一组默认 config 值。
    * 内置:`"dev"` / `"prod"` / `"json"`(IDE 自动补全)。
@@ -410,36 +332,6 @@ export interface Logger {
   getContext: (request: Request) => Readonly<Record<string, unknown>>;
 
   /**
-   * 处理 HTTP 错误并记录详细的错误日志。
-   *
-   * 这是一个高级便捷方法，会自动从 `error` 中提取状态码、错误消息等信息，
-   * 并格式化输出到日志中，适合在全局错误处理中间件中使用。
-   *
-   * @param request - 当前请求对象（必填）
-   * @param error - 捕获的错误对象（必填），可以是 Error 实例、HTTPError 或任意值
-   * @param store - 存储数据（必填），包含日志器等上下文信息
-   * @param options - 可选的配置选项，可覆盖默认行为
-   *
-   * @example
-   * ```typescript
-   * // 在 Elysia 全局错误处理器中使用
-   * app.onError(({ request, error, store }) => {
-   *   store.logger.handleHttpError(request, error, store, {
-   *     logLevel: 'error',
-   *     includeStack: true
-   *   });
-   *   return { error: 'Internal Server Error' };
-   * });
-   * ```
-   */
-  handleHttpError: (
-    request: Request,
-    error: unknown,
-    store: StoreData,
-    options?: CreateElogsOptions
-  ) => void;
-
-  /**
    * 记录 INFO 级别的信息日志。
    *
    * 通常用于记录重要的业务事件或系统状态变化。
@@ -511,24 +403,6 @@ export interface Logger {
   mergeContext: (request: Request, partial: Record<string, unknown>) => void;
 
   /**
-   * 底层的 Pino Logger 实例。
-   *
-   * 当内置方法无法满足需求时，可以直接访问 Pino 实例进行高级操作，
-   * 如创建子 logger、使用 Pino 特定的 API 等。
-   *
-   * @example
-   * ```typescript
-   * // 创建子 logger 用于特定模块
-   * const moduleLogger = logger.pino.child({ module: 'UserService' });
-   * moduleLogger.info('UserService initialized');
-   *
-   * // 直接使用 Pino 的级别设置
-   * logger.pino.level = 'debug';
-   * ```
-   */
-  pino: Pino;
-
-  /**
    * 记录 WARNING 级别的警告日志。
    *
    * 用于记录非致命的异常情况、过时功能的使用或潜在问题，
@@ -577,7 +451,7 @@ export interface RequestScopedLogger {
  *
  * - **请求作用域内**(Elysia 路由 handler / 中间件 / hook 调用栈):自动从
  *   AsyncLocalStorage 拿当前 request,走完整 emit 流水线(file/transports/console)。
- * - **请求作用域外**(模块初始化 / 后台任务 / 进程级错误兜底):降级为 pino 输出,
+ * - **请求作用域外**(模块初始化 / 后台任务 / 进程级错误兜底):降级为 pail 直接输出,
  *   首次降级时 `console.warn` 一次提示。
  *
  * 调用者**不需要**也不应该传 `request`。
@@ -602,7 +476,7 @@ export interface RequestScopedLogger {
  */
 export interface GlobalLogger {
   /**
-   * 记录 DEBUG 级别日志。作用域内走完整 emit,作用域外走 pino。
+   * 记录 DEBUG 级别日志。作用域内走完整 emit,作用域外走 pail。
    */
   debug: (message: string, context?: Record<string, unknown>) => void;
 
@@ -622,7 +496,7 @@ export interface GlobalLogger {
   getContext: () => Readonly<Record<string, unknown>>;
 
   /**
-   * 记录 INFO 级别日志。作用域内走完整 emit,作用域外走 pino。
+   * 记录 INFO 级别日志。作用域内走完整 emit,作用域外走 pail。
    */
   info: (message: string, context?: Record<string, unknown>) => void;
 
@@ -633,7 +507,7 @@ export interface GlobalLogger {
   mergeContext: (partial: Record<string, unknown>) => void;
 
   /**
-   * 记录 WARNING 级别日志。作用域内走完整 emit,作用域外走 pino。
+   * 记录 WARNING 级别日志。作用域内走完整 emit,作用域外走 pail。
    */
   warn: (message: string, context?: Record<string, unknown>) => void;
 }

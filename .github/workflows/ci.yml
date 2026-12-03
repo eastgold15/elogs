@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
 
 # Least privilege: CI only needs to read the repo.
@@ -23,7 +23,7 @@ jobs:
         # which only exists there. Ubuntu is kept as a canary: the pure functions
         # must stay platform-independent, and the es.exe-dependent tests skip
         # themselves when the binary is absent rather than failing.
-        os: [windows-latest, ubuntu-latest]
+        os: [ windows-latest, ubuntu-latest ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0

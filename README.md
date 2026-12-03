@@ -1,6 +1,9 @@
 <div align="center">
   <h1><code>🦊</code> Elogs Monorepo</h1>
-  <strong>High-performance logging for Elysia 2.0 — Pino-backed, type-safe, ALS-aware</strong>
+  <strong
+    >High-performance logging for Elysia 2.0 — Pino-backed, type-safe,
+    ALS-aware</strong
+  >
 </div>
 
 ## Packages

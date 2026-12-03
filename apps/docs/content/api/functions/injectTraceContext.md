@@ -1,6 +1,6 @@
 [**@eastgold15/elogs**](../README.md)
 
-***
+---
 
 [@eastgold15/elogs](../README.md) / injectTraceContext
 
@@ -8,7 +8,7 @@
 
 > **injectTraceContext**(`logger`): `Promise`\<[`TraceContextFields`](../interfaces/TraceContextFields.md) \| `undefined`\>
 
-Defined in: [packages/elogs/src/otel.ts:54](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/otel.ts#L54)
+Defined in: [packages/elogs/src/otel.ts:54](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/otel.ts#L54)
 
 Injects active OpenTelemetry span IDs into the request context bag when
 `@opentelemetry/api` is installed and a span is active.

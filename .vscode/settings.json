@@ -57,5 +57,7 @@
   },
   "[typescriptreact]": {
     "editor.defaultFormatter": "biomejs.biome"
-  }
+  },
+  "biomeInspector.publishToProblems": false,
+  "biomeInspector.scanScope": "allWorkspaceFolders"
 }

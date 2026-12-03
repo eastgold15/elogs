@@ -1,12 +1,12 @@
 [**@eastgold15/elogs**](../README.md)
 
-***
+---
 
 [@eastgold15/elogs](../README.md) / GlobalLogger
 
 # Interface: GlobalLogger
 
-Defined in: [packages/elogs/src/interfaces.ts:603](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L603)
+Defined in: [packages/elogs/src/interfaces.ts:603](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L603)
 
 全局 Logger,通过 `globalLogger` 导出。
 
@@ -41,7 +41,7 @@ try {
 
 > **debug**: (`message`, `context?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:607](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L607)
+Defined in: [packages/elogs/src/interfaces.ts:607](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L607)
 
 记录 DEBUG 级别日志。作用域内走完整 emit,作用域外走 pino。
 
@@ -59,13 +59,13 @@ Defined in: [packages/elogs/src/interfaces.ts:607](https://github.com/eastgold15
 
 `void`
 
-***
+---
 
 ### error
 
 > **error**: (`message`, `context?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:616](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L616)
+Defined in: [packages/elogs/src/interfaces.ts:616](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L616)
 
 记录 ERROR 级别日志。
 
@@ -82,19 +82,19 @@ Defined in: [packages/elogs/src/interfaces.ts:616](https://github.com/eastgold15
 `Record`\<`string`, `unknown`\>
 
 附加上下文。当 `message` 是 Error 时,`stack` 和 `errorName` 会被自动
-  合并进 context(除非 context 显式提供同名 key,显式值优先级更高)。
+合并进 context(除非 context 显式提供同名 key,显式值优先级更高)。
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### getContext
 
 > **getContext**: () => `Readonly`\<`Record`\<`string`, `unknown`\>\>
 
-Defined in: [packages/elogs/src/interfaces.ts:622](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L622)
+Defined in: [packages/elogs/src/interfaces.ts:622](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L622)
 
 读取当前请求的累积上下文(作用域内有效)。
 作用域外返回 `{}`,首次调用时 `console.warn` 一次。
@@ -103,13 +103,13 @@ Defined in: [packages/elogs/src/interfaces.ts:622](https://github.com/eastgold15
 
 `Readonly`\<`Record`\<`string`, `unknown`\>\>
 
-***
+---
 
 ### info
 
 > **info**: (`message`, `context?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:627](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L627)
+Defined in: [packages/elogs/src/interfaces.ts:627](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L627)
 
 记录 INFO 级别日志。作用域内走完整 emit,作用域外走 pino。
 
@@ -127,13 +127,13 @@ Defined in: [packages/elogs/src/interfaces.ts:627](https://github.com/eastgold15
 
 `void`
 
-***
+---
 
 ### mergeContext
 
 > **mergeContext**: (`partial`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:633](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L633)
+Defined in: [packages/elogs/src/interfaces.ts:633](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L633)
 
 合并上下文到当前请求(作用域内有效)。
 作用域外为 noop,首次调用时 `console.warn` 一次。
@@ -148,13 +148,13 @@ Defined in: [packages/elogs/src/interfaces.ts:633](https://github.com/eastgold15
 
 `void`
 
-***
+---
 
 ### warn
 
 > **warn**: (`message`, `context?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:638](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L638)
+Defined in: [packages/elogs/src/interfaces.ts:638](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L638)
 
 记录 WARNING 级别日志。作用域内走完整 emit,作用域外走 pino。
 

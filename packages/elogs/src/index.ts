@@ -6,11 +6,9 @@ export type { LogPreset, PresetConfig } from "./config";
 export { registerPreset } from "./config";
 export type { ContextKey, RequestContextStore } from "./context";
 export { requestStorage, useLogger } from "./context";
-export { errorMap, httpError } from "./errors";
 export {
   globalLogger,
   initGlobalLogger,
-  pino,
   setGlobalLogger,
 } from "./global-logger";
 export type {
@@ -23,7 +21,5 @@ export type { TraceContextFields } from "./otel";
 export { injectTraceContext } from "./otel";
 export type { CreateElogs } from "./plugin";
 export { createElogs } from "./plugin";
-export type { DrizzleLikeError } from "./translator";
-export { isDrizzleError, translateDrizzleError } from "./translator";
 export type { WebSocketLike, WsHandlerHooks } from "./websocket";
 export { createWsHandlerWrapper } from "./websocket";

@@ -10,6 +10,6 @@ interface Props {
 const { cls, delay, parts } = Astro.props;
 ---
 
-<div data-delay={delay} class:list={['whitespace-pre', cls]}>
-  {parts.map(part => <TermPart cls={part[0]} text={part[1]} />)}
+<div data-delay={delay} class:list={["whitespace-pre", cls]}>
+  {parts.map((part) => <TermPart cls={part[0]} text={part[1]} />)}
 </div>

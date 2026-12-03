@@ -1,15 +1,20 @@
 # Changelog
 
-## [2.0.0](https://github.com/eastgold15/elogs/compare/elogs-v1.0.0...elogs-v2.0.0) (2026-08-15)
+## [2.0.1](https://github.com/eastgold15/elogs/compare/elogs-v2.0.0...elogs-v2.0.1) (2026-12-03)
 
+### Bug Fixes
+
+- **elogs:** 适配 Elysia `2.0.0-rc.6`。生命周期钩子恢复 `on` 前缀且无别名,插件内部改用 `.onStart()` / `.onRequest()` / `.onAfterHandle()` / `.onError()`;`httpError()` 改用 rc.6 的 `detail` 数据字段(字符串) + `extension()` 承载额外成员。peerDependencies 收紧为 `elysia >=2.0.0-rc.6`。
+
+## [2.0.0](https://github.com/eastgold15/elogs/compare/elogs-v1.0.0...elogs-v2.0.0) (2026-08-15)
 
 ### ⚠ BREAKING CHANGES
 
-* **elogs:** 包名从 @pori15/elogs 改为 @eastgold15/elogs。 所有 import、文档、配置(release-please config、README、docs site) 均已更新。author 同步改为 eastgold15 <1960825664@qq.com>。
+- **elogs:** 包名从 @pori15/elogs 改为 @eastgold15/elogs。 所有 import、文档、配置(release-please config、README、docs site) 均已更新。author 同步改为 eastgold15 <1960825664@qq.com>。
 
 ### Features
 
-* **elogs:** rename package from @pori15/elogs to @eastgold15/elogs ([#2](https://github.com/eastgold15/elogs/issues/2)) ([0e2b532](https://github.com/eastgold15/elogs/commit/0e2b532c5e283a83cfba65fe14b64ee2656d342e))
+- **elogs:** rename package from @pori15/elogs to @eastgold15/elogs ([#2](https://github.com/eastgold15/elogs/issues/2)) ([0e2b532](https://github.com/eastgold15/elogs/commit/0e2b532c5e283a83cfba65fe14b64ee2656d342e))
 
 ## 7.1.0
 
@@ -62,18 +67,15 @@
 
 - 43b2ef5:
   ### Added
-
   - Add `logFilter` configuration option to filter logs by level
   - Add `LogFilter` interface with `level` property to specify allowed log levels
   - Implement filtering logic in logger to prevent processing of filtered log levels
   - Add comprehensive tests for log filtering functionality
 
   ### Fixed
-
   - Fixed TypeScript error where `logFilter` property was missing in configuration type
 
   ### Changed
-
   - Updated TypeScript interfaces to support the new `logFilter` configuration option
 
 - f09e27e: Fix `customLogFormat` being ignored for error logs. Error logs now properly respect the `customLogFormat` configuration instead of using a hardcoded `console.error` format. Also adds missing `RequestInfo` type definition.

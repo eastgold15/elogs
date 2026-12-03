@@ -1,5 +1,4 @@
 import type { CreateElogsOptions } from "../interfaces";
-import { parseInterval, parseRetention, parseSize } from "../utils/rotation";
 import { getPresetDefaults } from "./preset-registry";
 
 /**
@@ -16,30 +15,14 @@ const validateLogRotation = (config: CreateElogsOptions["config"]): void => {
   if (!logRotation) {
     return;
   }
-
-  try {
-    if (logRotation.maxSize !== undefined) {
-      parseSize(logRotation.maxSize);
-    }
-    if (logRotation.maxFiles !== undefined) {
-      parseRetention(logRotation.maxFiles);
-    }
-    if (logRotation.interval !== undefined) {
-      parseInterval(logRotation.interval);
-    }
-    if (
-      logRotation.compression !== undefined &&
-      logRotation.compression !== "gzip"
-    ) {
-      throw new Error(
-        `Invalid compression algorithm: ${logRotation.compression}`
-      );
-    }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`createElogs: invalid logRotation config — ${message}`, {
-      cause: error,
-    });
+  // pail 的 JsonFileReporter 自己验证轮转参数，这里只检查 compression 值
+  if (
+    logRotation.compression !== undefined &&
+    logRotation.compression !== "gzip"
+  ) {
+    throw new Error(
+      `createElogs: invalid logRotation config — Invalid compression algorithm: ${logRotation.compression}`
+    );
   }
 };
 
@@ -56,19 +39,6 @@ const mergeConfig = (
     ...override,
   };
 
-  if (base.pino || override.pino) {
-    merged.pino = {
-      ...base.pino,
-      ...override.pino,
-      ...(base.pino?.prettyPrint !== undefined ||
-      override.pino?.prettyPrint !== undefined
-        ? {
-            prettyPrint: override.pino?.prettyPrint ?? base.pino?.prettyPrint,
-          }
-        : {}),
-    };
-  }
-
   if (base.logFilter || override.logFilter) {
     merged.logFilter = {
       ...base.logFilter,
@@ -81,15 +51,6 @@ const mergeConfig = (
       ...base.logRotation,
       ...override.logRotation,
     };
-  }
-
-  if (base.timestamp || override.timestamp) {
-    const baseTs = (base.timestamp ?? {}) as Record<string, unknown>;
-    const overrideTs = (override.timestamp ?? {}) as Record<string, unknown>;
-    merged.timestamp = {
-      ...baseTs,
-      ...overrideTs,
-    } as NonNullable<CreateElogsOptions["config"]>["timestamp"];
   }
 
   return merged;

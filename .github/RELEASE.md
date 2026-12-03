@@ -12,12 +12,12 @@
 
 ## Conventional Commits → semver 映射
 
-| Commit 类型 | 版本号变化 |
-| --- | --- |
-| `feat:` | minor (X.Y.**Z**) |
-| `fix:` / `perf:` | patch (X.**Y**.Z) |
-| `feat!:` / `fix!:` / `<type>!:` | major (**X**.Y.Z) |
-| `BREAKING CHANGE:` (在 commit body/footer) | major (**X**.Y.Z) |
+| Commit 类型                                                   | 版本号变化                        |
+| ------------------------------------------------------------- | --------------------------------- |
+| `feat:`                                                       | minor (X.Y.**Z**)                 |
+| `fix:` / `perf:`                                              | patch (X.**Y**.Z)                 |
+| `feat!:` / `fix!:` / `<type>!:`                               | major (**X**.Y.Z)                 |
+| `BREAKING CHANGE:` (在 commit body/footer)                    | major (**X**.Y.Z)                 |
 | `chore:` / `docs:` / `refactor:` / `test:` / `ci:` / `build:` | 不触发版本变化(从 changelog 隐藏) |
 
 ## 与 Elysia 主版本对齐(强约定)
@@ -50,6 +50,7 @@ BREAKING CHANGE: 升级 Elysia 主版本到 3
 ### Reviewer 检查清单
 
 合并 Release PR 前,确认:
+
 - [ ] CHANGELOG 描述准确
 - [ ] `package.json#version` 的 major 与 `peerDependencies.elysia` 的 major 一致
 - [ ] 没有任何遗漏的 `feat!:` 应当走 major 而走了 minor

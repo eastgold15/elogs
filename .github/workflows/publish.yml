@@ -12,7 +12,7 @@ on:
 # 最低权限
 permissions:
   contents: read
-  id-token: write   # provenance 需要 OIDC,即使走 token 也要这个
+  id-token: write # provenance 需要 OIDC,即使走 token 也要这个
 
 jobs:
   publish:

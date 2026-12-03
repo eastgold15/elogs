@@ -1,12 +1,12 @@
 import { StatusMap } from "elysia";
 
-const DIGITS_ONLY = /^\d+$/;
-const DELIMITERS = /[_-]+/g;
-const CAMEL_BOUNDARY_1 = /([a-z0-9])([A-Z])/g;
-const CAMEL_BOUNDARY_2 = /([A-Z])([A-Z][a-z])/g;
-const APOSTROPHES = /['’]/g;
+const DIGITS_ONLY = /^\d+$/u;
+const DELIMITERS = /[_-]+/gu;
+const CAMEL_BOUNDARY_1 = /([a-z0-9])([A-Z])/gu;
+const CAMEL_BOUNDARY_2 = /([A-Z])([A-Z][a-z])/gu;
+const APOSTROPHES = /['’]/gu;
 const NON_ALPHANUMERIC = /[^a-z0-9\s]+/g;
-const WHITESPACE = /\s+/g;
+const WHITESPACE = /\s+/gu;
 
 const normalizeStatusName = (value: string): string => {
   // Handles common variants:

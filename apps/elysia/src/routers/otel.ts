@@ -3,7 +3,7 @@ import { injectTraceContext } from "@eastgold15/elogs/otel";
 
 export const otelRouter = <App extends CreateElogs>(app: App) =>
   app
-    .request(() => {
+    .onRequest(() => {
       injectTraceContext(globalLogger);
     })
     .get("/trace", {}, () => ({

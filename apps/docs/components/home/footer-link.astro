@@ -8,10 +8,10 @@ const { href, label } = Astro.props;
 ---
 
 <a
-  class="-my-2 w-fit py-2 font-medium text-[16px] text-muted-foreground leading-[145%] transition-colors hover:text-foreground"
+  class="text-muted-foreground hover:text-foreground -my-2 w-fit py-2 text-[16px] leading-[145%] font-medium transition-colors"
   href={href}
-  rel={href.startsWith('http') ? 'noopener' : undefined}
-  target={href.startsWith('http') ? '_blank' : undefined}
+  rel={href.startsWith("http") ? "noopener" : undefined}
+  target={href.startsWith("http") ? "_blank" : undefined}
 >
   {label}
 </a>

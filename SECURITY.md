@@ -2,10 +2,10 @@
 
 ## Supported Versions
 
-| Version | Supported |
-| ------- | --------- |
-| Latest release (`createElogs@latest` on npm) | ✅ |
-| Older releases | ❌ — please upgrade |
+| Version                                      | Supported           |
+| -------------------------------------------- | ------------------- |
+| Latest release (`createElogs@latest` on npm) | ✅                  |
+| Older releases                               | ❌ — please upgrade |
 
 ## Reporting a Vulnerability
 

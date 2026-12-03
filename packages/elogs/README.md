@@ -1,7 +1,14 @@
 <div align="center">
   <h1><code>🦊</code> Elogs</h1>
-  <strong>High-performance logging for Elysia — Pino-backed, Elysia 2 native</strong>
-  <img src="https://github.com/PunGrumpy/createElogs/blob/main/apps/docs/app/opengraph-image.png?raw=true" alt="Elogs" width="100%" height="auto" />
+  <strong
+    >High-performance logging for Elysia — Pino-backed, Elysia 2 native</strong
+  >
+  <img
+    src="https://github.com/PunGrumpy/createElogs/blob/main/apps/docs/app/opengraph-image.png?raw=true"
+    alt="Elogs"
+    width="100%"
+    height="auto"
+  >
 </div>
 
 ## `📩` Installation
@@ -15,13 +22,13 @@ bun add @eastgold15/elogs elysia@next
 ## `📝` Usage
 
 ```ts
-import { Elysia } from 'elysia'
-import { createElogs } from '@eastgold15/elogs'
+import { Elysia } from "elysia";
+import { createElogs } from "@eastgold15/elogs";
 
 const app = new Elysia()
   .use(createElogs())
-  .get('/', () => 'Hello World')
-  .listen(3000)
+  .get("/", () => "Hello World")
+  .listen(3000);
 ```
 
 `createElogs()` 返回一个 Elysia plugin ——`Logger` 挂在 `store.logger`,请求作用域的 `log` 派生到 handler context。自动注册 `.request`、`.afterHandle`、`.error` 和 `.setup` 钩子,你不用手动接线。
@@ -29,23 +36,26 @@ const app = new Elysia()
 ### With configuration
 
 ```ts
-app.use(createElogs({
-  preset: 'prod',
-  config: {
-    service: 'my-api',
-    showStartupMessage: true,
-    customLogFormat: '🦊 {now} {level} {duration} {method} {pathname} {status} {message} {ip}',
-    logFilePath: './logs/example.log',
-    logRotation: {
-      maxSize: '10m',
-      interval: '1d',
-      maxFiles: '7d',
-      compress: true,
+app.use(
+  createElogs({
+    preset: "prod",
+    config: {
+      service: "my-api",
+      showStartupMessage: true,
+      customLogFormat:
+        "🦊 {now} {level} {duration} {method} {pathname} {status} {message} {ip}",
+      logFilePath: "./logs/example.log",
+      logRotation: {
+        maxSize: "10m",
+        interval: "1d",
+        maxFiles: "7d",
+        compress: true,
+      },
+      logFilter: { level: ["ERROR", "WARNING"] },
+      pino: { redact: ["password", "token", "apiKey"] },
     },
-    logFilter: { level: ['ERROR', 'WARNING'] },
-    pino: { redact: ['password', 'token', 'apiKey'] },
-  },
-}))
+  })
+);
 ```
 
 完整字段见 [Configuration](https://elogs.vercel.app/docs/configuration)。预设见 [Presets](https://elogs.vercel.app/docs/features/presets)。
@@ -55,17 +65,22 @@ app.use(createElogs({
 WebSocket 生命周期走独立的 `createWsHandlerWrapper`(Elysia 2 的 `#private` brand 不让 plugin 实例上挂额外字段):
 
 ```ts
-import { Elysia } from 'elysia'
-import { createElogs, createWsHandlerWrapper } from '@eastgold15/elogs'
+import { Elysia } from "elysia";
+import { createElogs, createWsHandlerWrapper } from "@eastgold15/elogs";
 
-const wrapWs = createWsHandlerWrapper()
+const wrapWs = createWsHandlerWrapper();
 
-new Elysia()
-  .use(createElogs())
-  .ws('/chat', wrapWs({
-    open(ws) { ws.send('connected') },
-    message(ws, payload) { ws.send(payload) },
-  }))
+new Elysia().use(createElogs()).ws(
+  "/chat",
+  wrapWs({
+    open(ws) {
+      ws.send("connected");
+    },
+    message(ws, payload) {
+      ws.send(payload);
+    },
+  })
+);
 ```
 
 ## `⚙️` Plugins & integrations

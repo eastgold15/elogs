@@ -3,7 +3,9 @@
     "ultracite/biome/core",
     "ultracite/biome/astro",
     "ultracite/biome/vitest",
-    "ultracite/biome/svelte"
+    "ultracite/biome/svelte",
+    "ultracite/biome/type-aware",
+    "ultracite/biome/react"
   ],
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "linter": {
@@ -42,7 +44,9 @@
         "noParameterProperties": "off",
         "useConsistentMemberAccessibility": "off",
         "useImportType": "off",
-        "useCollapsedElseIf": "off"
+        "useCollapsedElseIf": "off",
+        "noExcessiveClassesPerFile": "off",
+        "useNamedCaptureGroup": "off"
       },
       "correctness": {
         "noUnusedVariables": "off",

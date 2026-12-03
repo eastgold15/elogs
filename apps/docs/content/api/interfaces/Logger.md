@@ -1,12 +1,12 @@
 [**@eastgold15/elogs**](../README.md)
 
-***
+---
 
 [@eastgold15/elogs](../README.md) / Logger
 
 # Interface: Logger
 
-Defined in: [packages/elogs/src/interfaces.ts:348](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L348)
+Defined in: [packages/elogs/src/interfaces.ts:348](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L348)
 
 Logger 实例，可通过 `store.logger` 访问。
 
@@ -17,9 +17,9 @@ Logger 实例，可通过 `store.logger` 访问。
 
 ```typescript
 // 在 Elysia 插件或路由中获取 Logger
-app.get('/user', ({ request, store }) => {
+app.get("/user", ({ request, store }) => {
   const logger = store.logger;
-  logger.info(request, 'Fetching user data', { userId: '123' });
+  logger.info(request, "Fetching user data", { userId: "123" });
 });
 ```
 
@@ -29,7 +29,7 @@ app.get('/user', ({ request, store }) => {
 
 > **debug**: (`request`, `message`, `context?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:361](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L361)
+Defined in: [packages/elogs/src/interfaces.ts:361](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L361)
 
 记录 DEBUG 级别的调试日志。
 
@@ -60,16 +60,16 @@ Defined in: [packages/elogs/src/interfaces.ts:361](https://github.com/eastgold15
 #### Example
 
 ```typescript
-logger.debug(request, 'Cache lookup', { cacheKey: 'user:123', hit: true });
+logger.debug(request, "Cache lookup", { cacheKey: "user:123", hit: true });
 ```
 
-***
+---
 
 ### error
 
 > **error**: (`request`, `message`, `context?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:388](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L388)
+Defined in: [packages/elogs/src/interfaces.ts:388](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L388)
 
 记录 ERROR 级别的错误日志。
 通常用于记录需要立即关注的异常或失败情况。
@@ -104,21 +104,21 @@ Defined in: [packages/elogs/src/interfaces.ts:388](https://github.com/eastgold15
 try {
   await riskyOperation();
 } catch (err) {
-  logger.error(request, 'Database query failed', {
-    query: 'SELECT * FROM users',
+  logger.error(request, "Database query failed", {
+    query: "SELECT * FROM users",
     error: err.message,
-    stack: err.stack
+    stack: err.stack,
   });
 }
 ```
 
-***
+---
 
 ### getContext
 
 > **getContext**: (`request`) => `Readonly`\<`Record`\<`string`, `unknown`\>\>
 
-Defined in: [packages/elogs/src/interfaces.ts:410](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L410)
+Defined in: [packages/elogs/src/interfaces.ts:410](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L410)
 
 获取当前请求累积的 per-request 上下文数据。
 
@@ -143,17 +143,17 @@ Defined in: [packages/elogs/src/interfaces.ts:410](https://github.com/eastgold15
 
 ```typescript
 const ctx = logger.getContext(request);
-console.log('Current request context:', ctx);
+console.log("Current request context:", ctx);
 // 输出: { userId: '123', apiVersion: 'v2', processingTime: 45 }
 ```
 
-***
+---
 
 ### handleHttpError
 
 > **handleHttpError**: (`request`, `error`, `store`, `options?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:435](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L435)
+Defined in: [packages/elogs/src/interfaces.ts:435](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L435)
 
 处理 HTTP 错误并记录详细的错误日志。
 
@@ -196,20 +196,20 @@ Defined in: [packages/elogs/src/interfaces.ts:435](https://github.com/eastgold15
 // 在 Elysia 全局错误处理器中使用
 app.onError(({ request, error, store }) => {
   store.logger.handleHttpError(request, error, store, {
-    logLevel: 'error',
-    includeStack: true
+    logLevel: "error",
+    includeStack: true,
   });
-  return { error: 'Internal Server Error' };
+  return { error: "Internal Server Error" };
 });
 ```
 
-***
+---
 
 ### info
 
 > **info**: (`request`, `message`, `context?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:459](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L459)
+Defined in: [packages/elogs/src/interfaces.ts:459](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L459)
 
 记录 INFO 级别的信息日志。
 
@@ -242,19 +242,19 @@ Defined in: [packages/elogs/src/interfaces.ts:459](https://github.com/eastgold15
 #### Example
 
 ```typescript
-logger.info(request, 'User logged in successfully', {
-  userId: '123',
-  loginMethod: 'oauth'
+logger.info(request, "User logged in successfully", {
+  userId: "123",
+  loginMethod: "oauth",
 });
 ```
 
-***
+---
 
 ### log
 
 > **log**: (`level`, `request`, `data`, `store`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:481](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L481)
+Defined in: [packages/elogs/src/interfaces.ts:481](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L481)
 
 记录指定级别的日志（通用方法）。
 
@@ -293,17 +293,17 @@ Defined in: [packages/elogs/src/interfaces.ts:481](https://github.com/eastgold15
 #### Example
 
 ```typescript
-const level = isProduction ? 'error' : 'debug';
-logger.log(level, request, { event: 'UserAction', action: 'click' }, store);
+const level = isProduction ? "error" : "debug";
+logger.log(level, request, { event: "UserAction", action: "click" }, store);
 ```
 
-***
+---
 
 ### mergeContext
 
 > **mergeContext**: (`request`, `partial`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:511](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L511)
+Defined in: [packages/elogs/src/interfaces.ts:511](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L511)
 
 合并额外的数据到当前请求的上下文中。
 
@@ -337,19 +337,19 @@ app.use(({ request, store }) => {
   store.logger.mergeContext(request, {
     userId: user.id,
     userRole: user.role,
-    authenticated: true
+    authenticated: true,
   });
   // 这些数据会在后续的 access log 中自动出现
 });
 ```
 
-***
+---
 
 ### pino
 
 > **pino**: `Pino`
 
-Defined in: [packages/elogs/src/interfaces.ts:529](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L529)
+Defined in: [packages/elogs/src/interfaces.ts:529](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L529)
 
 底层的 Pino Logger 实例。
 
@@ -360,20 +360,20 @@ Defined in: [packages/elogs/src/interfaces.ts:529](https://github.com/eastgold15
 
 ```typescript
 // 创建子 logger 用于特定模块
-const moduleLogger = logger.pino.child({ module: 'UserService' });
-moduleLogger.info('UserService initialized');
+const moduleLogger = logger.pino.child({ module: "UserService" });
+moduleLogger.info("UserService initialized");
 
 // 直接使用 Pino 的级别设置
-logger.pino.level = 'debug';
+logger.pino.level = "debug";
 ```
 
-***
+---
 
 ### warn
 
 > **warn**: (`request`, `message`, `context?`) => `void`
 
-Defined in: [packages/elogs/src/interfaces.ts:550](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/interfaces.ts#L550)
+Defined in: [packages/elogs/src/interfaces.ts:550](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L550)
 
 记录 WARNING 级别的警告日志。
 
@@ -407,9 +407,9 @@ Defined in: [packages/elogs/src/interfaces.ts:550](https://github.com/eastgold15
 #### Example
 
 ```typescript
-logger.warn(request, 'Deprecated API version used', {
-  apiVersion: 'v1',
-  deprecatedSince: '2025-01-01',
-  recommendedVersion: 'v2'
+logger.warn(request, "Deprecated API version used", {
+  apiVersion: "v1",
+  deprecatedSince: "2025-01-01",
+  recommendedVersion: "v2",
 });
 ```

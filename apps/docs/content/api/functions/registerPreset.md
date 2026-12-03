@@ -1,6 +1,6 @@
 [**@eastgold15/elogs**](../README.md)
 
-***
+---
 
 [@eastgold15/elogs](../README.md) / registerPreset
 
@@ -8,7 +8,7 @@
 
 > **registerPreset**(`name`, `defaults`): `void`
 
-Defined in: [packages/elogs/src/config/preset-registry.ts:43](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/config/preset-registry.ts#L43)
+Defined in: [packages/elogs/src/config/preset-registry.ts:43](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/config/preset-registry.ts#L43)
 
 注册一个用户 preset。重复同名 → 抛错。
 

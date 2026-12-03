@@ -1,14 +1,14 @@
 [**@eastgold15/elogs**](../README.md)
 
-***
+---
 
 [@eastgold15/elogs](../README.md) / createElogs
 
 # Function: createElogs()
 
-> **createElogs**(`rawOptions?`): `Elysia`\<`""`, `"local"`, \{ `decorator`: \{ \}; `derive`: \{ `log`: `RequestScopedLogger`; \}; `store`: \{ `beforeTime`: `bigint`; \}; \}, \{ `error`: \[\]; `typebox`: \{ \}; \}, \{ `macro`: \{ \}; `macroFn`: \{ \}; `parser`: \{ \}; `response`: \{ \}; `schema`: \{ \}; `schemas`: \{ \}; \}, \{ \}, `DefaultEphemeral`, `DefaultEphemeral`\>
+> **createElogs**(`rawOptions?`): `Elysia`\<`""`, `"local"`, \{ `decorator`: \{ \}; `derive`: \{ `log`: `RequestScopedLogger`; \}; `store`: \{ `beforeTime`: `bigint`; \}; \}, \{ `error`: \[\]; `typebox`: \{ \}; \}, \{ `macro`: \{ \}; `macroFn`: \{ \}; `parser`: \{ \}; `response`: `UnionResponseStatus`\<`Metadata`\[`"response"`\], `UnionResponseStatus`\<`Ephemeral`\[`"response"`\], `Volatile`\[`"response"`\]\>\>; `schema`: \{ \}; `schemas`: \{ \}; \}, \{ \}, `DefaultEphemeral`, `DefaultEphemeral`\>
 
-Defined in: [packages/elogs/src/plugin.ts:94](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/plugin.ts#L94)
+Defined in: [packages/elogs/src/plugin.ts:94](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/plugin.ts#L94)
 
 ## Parameters
 
@@ -18,4 +18,4 @@ Defined in: [packages/elogs/src/plugin.ts:94](https://github.com/eastgold15/elog
 
 ## Returns
 
-`Elysia`\<`""`, `"local"`, \{ `decorator`: \{ \}; `derive`: \{ `log`: `RequestScopedLogger`; \}; `store`: \{ `beforeTime`: `bigint`; \}; \}, \{ `error`: \[\]; `typebox`: \{ \}; \}, \{ `macro`: \{ \}; `macroFn`: \{ \}; `parser`: \{ \}; `response`: \{ \}; `schema`: \{ \}; `schemas`: \{ \}; \}, \{ \}, `DefaultEphemeral`, `DefaultEphemeral`\>
+`Elysia`\<`""`, `"local"`, \{ `decorator`: \{ \}; `derive`: \{ `log`: `RequestScopedLogger`; \}; `store`: \{ `beforeTime`: `bigint`; \}; \}, \{ `error`: \[\]; `typebox`: \{ \}; \}, \{ `macro`: \{ \}; `macroFn`: \{ \}; `parser`: \{ \}; `response`: `UnionResponseStatus`\<`Metadata`\[`"response"`\], `UnionResponseStatus`\<`Ephemeral`\[`"response"`\], `Volatile`\[`"response"`\]\>\>; `schema`: \{ \}; `schemas`: \{ \}; \}, \{ \}, `DefaultEphemeral`, `DefaultEphemeral`\>

@@ -1,6 +1,6 @@
 **@eastgold15/elogs**
 
-***
+---
 
 # @eastgold15/elogs
 
@@ -28,6 +28,7 @@
 
 - [globalLogger](variables/globalLogger.md)
 - [pino](variables/pino.md)
+- [requestStorage](variables/requestStorage.md)
 
 ## Functions
 

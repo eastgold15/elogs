@@ -1,12 +1,12 @@
 [**@eastgold15/elogs**](../README.md)
 
-***
+---
 
 [@eastgold15/elogs](../README.md) / WebSocketLike
 
 # Interface: WebSocketLike
 
-Defined in: [packages/elogs/src/websocket/wrap-ws.ts:5](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/websocket/wrap-ws.ts#L5)
+Defined in: [packages/elogs/src/websocket/wrap-ws.ts:5](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/websocket/wrap-ws.ts#L5)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/elogs/src/websocket/wrap-ws.ts:5](https://github.com/eastg
 
 > `readonly` `optional` **data?**: `object`
 
-Defined in: [packages/elogs/src/websocket/wrap-ws.ts:6](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/websocket/wrap-ws.ts#L6)
+Defined in: [packages/elogs/src/websocket/wrap-ws.ts:6](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/websocket/wrap-ws.ts#L6)
 
 #### store?
 
@@ -24,10 +24,10 @@ Defined in: [packages/elogs/src/websocket/wrap-ws.ts:6](https://github.com/eastg
 
 > `optional` **logger?**: [`Logger`](Logger.md)
 
-***
+---
 
 ### id?
 
 > `readonly` `optional` **id?**: `string`
 
-Defined in: [packages/elogs/src/websocket/wrap-ws.ts:7](https://github.com/eastgold15/elogs/blob/e27e47aed45d7f2c1751b31a0b3306535c4f3fdb/packages/elogs/src/websocket/wrap-ws.ts#L7)
+Defined in: [packages/elogs/src/websocket/wrap-ws.ts:7](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/websocket/wrap-ws.ts#L7)

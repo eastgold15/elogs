@@ -9,7 +9,7 @@
  *
  * 关键观察点:
  * - 翻译只决定**日志级别**和**记录内容**
- * - 响应格式由用户用 `.error("DrizzleError", ...)` 完全控制
+ * - 响应格式由用户用 `.onError("DrizzleError", ...)` 完全控制
  * - 错误继续以原 error 形态传播(用户 .error 看到的是原引用)
  */
 
@@ -17,7 +17,7 @@ import { type CreateElogs, globalLogger, pino } from "@eastgold15/elogs";
 import { problem } from "elysia";
 
 /** Mock Drizzle error class — mirrors drizzle-orm's `DrizzleError` shape (name
- *  + driver code) so Elysia's `.error()` can match by class identity. In a
+ *  + driver code) so Elysia's `.onError()` can match by class identity. In a
  *  real app this would be `import { DrizzleError } from "drizzle-orm"`. */
 class DrizzleError extends Error {
   code: string;
@@ -32,8 +32,8 @@ const makeDrizzleError = (code: string): DrizzleError => new DrizzleError(code);
 
 export const dbRouter = <App extends CreateElogs>(app: App) =>
   app
-    // 用户用 Elysia 2 原生 .error() 接管 DrizzleError 的响应格式
-    .error(DrizzleError, (ctx) => {
+    // 用户用 Elysia 2 原生 .onError() 接管 DrizzleError 的响应格式
+    .onError(DrizzleError, (ctx) => {
       const code = (ctx.error as { code?: string }).code ?? "UNKNOWN";
       // 按 driver code 选不同的 problem detail
       if (code === "23505") {

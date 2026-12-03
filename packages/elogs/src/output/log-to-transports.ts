@@ -7,7 +7,7 @@
  */
 
 import type { LogLevel, StoreData, Transport } from "../interfaces";
-import type { PrecomputedLogParts } from "../logger/create-logger";
+import type { PrecomputedLogParts } from "../logger/emit";
 
 interface LogToTransportsInput {
   data: Record<string, unknown>;

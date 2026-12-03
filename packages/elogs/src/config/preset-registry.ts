@@ -30,7 +30,6 @@ const registry = new Map<string, PresetConfig>();
  * import { registerPreset } from "@eastgold15/elogs";
  *
  * registerPreset("staging", {
- *   pino: { prettyPrint: true },
  *   showContextTree: true,
  *   requestId: true,
  * });
@@ -85,25 +84,16 @@ export const __resetPresetRegistry = (): void => {
 
 const BUILTIN_PRESETS: Record<string, PresetConfig> = {
   dev: {
-    pino: { prettyPrint: true },
-    showContextTree: true,
     showStartupMessage: true,
     startupMessageFormat: "banner",
-    useColors: true,
   },
   json: {
-    pino: { prettyPrint: false },
-    showContextTree: false,
     showStartupMessage: false,
-    useColors: false,
   },
   prod: {
     autoRedact: true,
-    pino: { prettyPrint: false },
     requestId: true,
-    showContextTree: false,
     showStartupMessage: false,
-    useColors: false,
   },
 };
 
