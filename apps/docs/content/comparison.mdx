@@ -8,8 +8,8 @@ description: How Elogs compares to evlog and other Elysia loggers
 | Capability | Elogs | [evlog](https://evlog.dev) | [@bogeychan/elysia-logger](https://github.com/bogeychan/elysia-logger) |
 | ---------- | ---------- | -------------------------- | ----------------------------------------------------------------------- |
 | Elysia plugin | Yes | Yes (`evlog/elysia`) | Yes |
-| Pino-backed | Yes | Optional drains | Yes |
-| Request context accumulation | `mergeContext`, `useLogger()` | `log.set()`, `useLogger()` | Manual |
+| Pail-backed | Yes | Optional drains | Pino-backed |
+| Request context accumulation | `log.mergeContext`, `useLogger()` | `log.set()`, `useLogger()` | Manual |
 | Single access log per request | Auto | `log.emit()` | Auto |
 | File rotation | Yes | Via drains | Limited |
 | `autoRedact` PII | Yes | Varies | Manual |
@@ -20,7 +20,7 @@ description: How Elogs compares to evlog and other Elysia loggers
 
 ## When to choose Elogs
 
-- You want **Pino** performance with Elysia-native `store.logger` ergonomics.
+- You want **Elysia-native `log`** ergonomics (`.derive()` + context accumulation) with file logging built in.
 - You need **file logging and rotation** without wiring a separate drain.
 - You prefer **incremental context** (`mergeContext`) plus automatic access logs instead of migrating to a wide-event-only API.
 
@@ -29,12 +29,3 @@ description: How Elogs compares to evlog and other Elysia loggers
 - You want a **unified wide-event pipeline** across many frameworks with managed drains (Axiom, etc.).
 - You rely heavily on **`evlog/ai`** and **`evlog` auth** integrations out of the box.
 
-## Benchmarks
-
-Run the monorepo benchmark package:
-
-```bash
-bun run bench
-```
-
-The `Elysia plugin request path` suite compares full `handle()` overhead for Elogs, evlog, and elysia-logger. Results vary by machine—use them for regression tracking, not absolute rankings.

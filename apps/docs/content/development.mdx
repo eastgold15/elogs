@@ -40,8 +40,8 @@ description: Conventional Commits + release-please 自动化发版规范,提交�
 | `feat` | `feat: 添加 file sink` | **minor** (X.**Y**.Z) |
 | `feat!` | `feat!: 升级 Elysia 主版本` | **major** (**X**.Y.Z) |
 | `fix` | `fix: logger 在 async context 下崩溃` | **patch** (X.Y.**Z**) |
-| `fix!` | `fix!: 修改 httpError 签名` | **major** |
-| `perf` | `perf: 缓存 pino transport 引用` | **patch** |
+| `fix!` | `fix!: 修改 createElogs 参数签名` | **major** |
+| `perf` | `perf: 缓存 pail reporter 引用` | **patch** |
 | `refactor` | `refactor(logger): 抽取 format helper` | 不触发版本(隐藏) |
 | `docs` | `docs: 更新 usage 例子` | 不触发版本 |
 | `test` | `test: 加 ws 集成测试` | 不触发版本 |
@@ -151,11 +151,11 @@ bun run release
 
 ```bash
 # 错
-git commit -m "feat: 加 file sink + 修 translator bug + 删无用代码"
+git commit -m "feat: 加 file sink + 修 error hook bug + 删无用代码"
 
 # 对:拆三个 commit
 git commit -m "feat(output): 加 file sink"
-git commit -m "fix(translator): 修 Drizzle translator 空指针"
+git commit -m "fix(plugin): 修 error hook 短路问题"
 git commit -m "chore: 删 leftover 调试 log"
 ```
 

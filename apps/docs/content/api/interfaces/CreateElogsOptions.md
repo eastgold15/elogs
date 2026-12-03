@@ -1,12 +1,12 @@
 [**@eastgold15/elogs**](../README.md)
 
----
+***
 
 [@eastgold15/elogs](../README.md) / CreateElogsOptions
 
 # Interface: CreateElogsOptions
 
-Defined in: [packages/elogs/src/interfaces.ts:301](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L301)
+Defined in: [packages/elogs/src/interfaces.ts:217](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L217)
 
 Elogs 插件配置
 
@@ -15,102 +15,82 @@ Elogs 插件配置
 
 ## Properties
 
-### autoTranslate?
-
-> `optional` **autoTranslate?**: `AutoTranslateConfig`
-
-Defined in: [packages/elogs/src/interfaces.ts:303](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L303)
-
-自动翻译错误:在单点 onError 钩子里跑 translator 链
-
----
-
 ### config?
 
 > `optional` **config?**: [`ElogsConfig`](ElogsConfig.md)
 
-Defined in: [packages/elogs/src/interfaces.ts:305](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L305)
+Defined in: [packages/elogs/src/interfaces.ts:219](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L219)
 
 新版配置块
 
----
+***
 
 ### error?
 
 > `optional` **error?**: `ErrorConfig`
 
-Defined in: [packages/elogs/src/interfaces.ts:307](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L307)
+Defined in: [packages/elogs/src/interfaces.ts:221](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L221)
 
 错误处理配置
 
----
+***
 
 ### file?
 
 > `optional` **file?**: `false` \| `FileConfig`
 
-Defined in: [packages/elogs/src/interfaces.ts:309](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L309)
+Defined in: [packages/elogs/src/interfaces.ts:223](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L223)
 
 文件日志配置(legacy)
 
----
+***
 
 ### format?
 
 > `optional` **format?**: `FormatConfig`
 
-Defined in: [packages/elogs/src/interfaces.ts:311](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L311)
+Defined in: [packages/elogs/src/interfaces.ts:225](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L225)
 
 日志格式配置(legacy)
 
----
+***
 
 ### logLevel?
 
 > `optional` **logLevel?**: `LogLevel`[]
 
-Defined in: [packages/elogs/src/interfaces.ts:313](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L313)
+Defined in: [packages/elogs/src/interfaces.ts:227](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L227)
 
 日志级别过滤 (root-level 别名,等价于 `config.logFilter.level`)
 
----
-
-### pino?
-
-> `optional` **pino?**: `LoggerOptions`\<`never`, `boolean`\>
-
-Defined in: [packages/elogs/src/interfaces.ts:315](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L315)
-
-Pino Logger 原生配置透传(legacy)
-
----
+***
 
 ### preset?
 
 > `optional` **preset?**: `"dev"` \| `"prod"` \| `"json"` \| `string` & `object`
 
-Defined in: [packages/elogs/src/interfaces.ts:321](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L321)
+Defined in: [packages/elogs/src/interfaces.ts:233](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L233)
 
 预设,应用一组默认 config 值。
 内置:`"dev"` / `"prod"` / `"json"`(IDE 自动补全)。
 任意字符串都行 —— 通过 `registerPreset(name, defaults)` 加自己的。
 
----
+***
 
 ### startup?
 
 > `optional` **startup?**: `StartupConfig`
 
-Defined in: [packages/elogs/src/interfaces.ts:323](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L323)
+Defined in: [packages/elogs/src/interfaces.ts:235](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L235)
 
 启动消息配置(legacy)
 
----
+***
 
 ### transports?
 
 > `optional` **transports?**: `Transport`[] \| `TransportsConfig`
 
-Defined in: [packages/elogs/src/interfaces.ts:325](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/interfaces.ts#L325)
+Defined in: [packages/elogs/src/interfaces.ts:237](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/interfaces.ts#L237)
 
 自定义传输(legacy)

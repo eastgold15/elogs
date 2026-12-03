@@ -30,7 +30,7 @@ const registry = new Map<string, PresetConfig>();
  * import { registerPreset } from "@eastgold15/elogs";
  *
  * registerPreset("staging", {
- *   showContextTree: true,
+ *   autoRedact: true,
  *   requestId: true,
  * });
  *

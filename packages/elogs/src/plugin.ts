@@ -188,6 +188,13 @@ export const createElogs = (rawOptions: CreateElogsOptions = {}) => {
         requestErrors.set(ctx.request, ctx.error);
       })
 
+      // 错误响应也要回显 request-id。onAfterHandle 不走错误路径，而
+      // onAfterResponse 太晚（响应已发送，改不了 header），只能放在
+      // mapResponse：此时错误路径的 context 还没被清理，能读到 requestId。
+      .mapResponse(({ request, set }) => {
+        setResponseRequestId(request, set);
+      })
+
       // onAfterResponse 统一记录错误日志（不受用户 onError 短路影响）
       .onAfterResponse((ctx) => {
         const { request } = ctx;

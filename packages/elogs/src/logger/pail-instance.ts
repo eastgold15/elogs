@@ -31,6 +31,13 @@ export const toPailLevel = (level: keyof typeof LEVEL_MAP): PailLogLevel =>
 export const createPailInstance = (options: CreateElogsOptions) => {
   const config = options.config ?? {};
 
+  // `useTransportsOnly` 也可以写在 root-level 的 transports 对象上
+  const transportsConfig = Array.isArray(options.transports)
+    ? undefined
+    : options.transports;
+  const useTransportsOnly =
+    config.useTransportsOnly === true || transportsConfig?.only === true;
+
   const reporters: Reporter<string>[] = [];
   const processors: Processor<string>[] = [];
 
@@ -40,7 +47,7 @@ export const createPailInstance = (options: CreateElogsOptions) => {
   }
 
   // console 输出：PrettyReporter 自动检测 TTY 和颜色
-  if (config.disableInternalLogger !== true) {
+  if (!(useTransportsOnly || config.disableInternalLogger === true)) {
     reporters.push(new PrettyReporter());
   }
 
@@ -51,14 +58,21 @@ export const createPailInstance = (options: CreateElogsOptions) => {
       ? options.file.path
       : undefined);
 
-  if (filePath) {
+  if (filePath && !(useTransportsOnly || config.disableFileLogging === true)) {
     const rotation = config.logRotation;
     reporters.push(
       new JsonFileReporter({
+        error: {},
         filePath,
         ...(rotation?.interval ? { interval: rotation.interval } : {}),
+        // elogs 的 maxSize 表示"单文件上限"，对应 rotating-file-stream 的 size
         ...(rotation?.maxSize ? { size: String(rotation.maxSize) } : {}),
-        ...(rotation?.compression ? { compress: rotation.compression } : {}),
+        // maxFiles 表示"保留的轮转文件数量"
+        ...(rotation?.maxFiles ? { maxFiles: rotation.maxFiles } : {}),
+        // compress: true 走 Node 内置 zlib（gzip）；也可显式指定 compression
+        ...(rotation?.compression || rotation?.compress
+          ? { compress: rotation.compression ?? "gzip" }
+          : {}),
       })
     );
   }

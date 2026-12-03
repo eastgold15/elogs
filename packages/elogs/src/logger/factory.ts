@@ -71,12 +71,12 @@ const buildPailContext = (
     context.ip = extractIp(request);
   }
 
-  // 慢请求标记
+  // 慢请求标记（阈值为 0 表示不启用，避免把每条日志都标成 slow）
   const slowThreshold = config?.slowThreshold ?? 0;
   const verySlowThreshold = config?.verySlowThreshold ?? 0;
-  if (durationMs > 0 && durationMs >= slowThreshold) {
+  if (slowThreshold > 0 && durationMs >= slowThreshold) {
     context.slow = true;
-    if (durationMs >= verySlowThreshold) {
+    if (verySlowThreshold > 0 && durationMs >= verySlowThreshold) {
       context.verySlow = true;
     }
   }

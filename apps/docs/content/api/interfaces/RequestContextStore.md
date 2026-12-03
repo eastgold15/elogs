@@ -1,12 +1,12 @@
 [**@eastgold15/elogs**](../README.md)
 
----
+***
 
 [@eastgold15/elogs](../README.md) / RequestContextStore
 
 # Interface: RequestContextStore
 
-Defined in: [packages/elogs/src/context/request-context.ts:10](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/context/request-context.ts#L10)
+Defined in: [packages/elogs/src/context/request-context.ts:10](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/context/request-context.ts#L10)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/elogs/src/context/request-context.ts:10](https://github.co
 
 > **clearContext**: (`key`) => `void`
 
-Defined in: [packages/elogs/src/context/request-context.ts:11](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/context/request-context.ts#L11)
+Defined in: [packages/elogs/src/context/request-context.ts:11](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/context/request-context.ts#L11)
 
 #### Parameters
 
@@ -26,13 +26,13 @@ Defined in: [packages/elogs/src/context/request-context.ts:11](https://github.co
 
 `void`
 
----
+***
 
 ### getContext
 
 > **getContext**: (`key`) => `Readonly`\<`Record`\<`string`, `unknown`\>\>
 
-Defined in: [packages/elogs/src/context/request-context.ts:12](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/context/request-context.ts#L12)
+Defined in: [packages/elogs/src/context/request-context.ts:12](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/context/request-context.ts#L12)
 
 #### Parameters
 
@@ -44,13 +44,13 @@ Defined in: [packages/elogs/src/context/request-context.ts:12](https://github.co
 
 `Readonly`\<`Record`\<`string`, `unknown`\>\>
 
----
+***
 
 ### mergeContext
 
 > **mergeContext**: (`key`, `partial`) => `void`
 
-Defined in: [packages/elogs/src/context/request-context.ts:13](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/context/request-context.ts#L13)
+Defined in: [packages/elogs/src/context/request-context.ts:13](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/context/request-context.ts#L13)
 
 #### Parameters
 
@@ -66,13 +66,13 @@ Defined in: [packages/elogs/src/context/request-context.ts:13](https://github.co
 
 `void`
 
----
+***
 
 ### peekContext
 
 > **peekContext**: (`key`) => `Readonly`\<`Record`\<`string`, `unknown`\>\>
 
-Defined in: [packages/elogs/src/context/request-context.ts:19](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/context/request-context.ts#L19)
+Defined in: [packages/elogs/src/context/request-context.ts:19](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/context/request-context.ts#L19)
 
 Read-only view of the bag for use inside the single emit pipeline.
 Returned object is the internal bag itself (no defensive clone) — callers

@@ -8,13 +8,11 @@ export default defineMeta({
     "request-context",
     "request-id",
     "websocket",
-    "formatting",
     "filtering",
     "log-levels",
     "file-logging",
     "transports",
     "log-rotation",
-    "database-errors",
   ],
   title: "Features",
 });

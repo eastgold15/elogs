@@ -1,12 +1,12 @@
 [**@eastgold15/elogs**](../README.md)
 
----
+***
 
 [@eastgold15/elogs](../README.md) / WsHandlerHooks
 
 # Interface: WsHandlerHooks\<TMessage, TWs\>
 
-Defined in: [packages/elogs/src/websocket/wrap-ws.ts:11](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/websocket/wrap-ws.ts#L11)
+Defined in: [packages/elogs/src/websocket/wrap-ws.ts:11](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/websocket/wrap-ws.ts#L11)
 
 ## Type Parameters
 
@@ -16,7 +16,7 @@ Defined in: [packages/elogs/src/websocket/wrap-ws.ts:11](https://github.com/east
 
 ### TWs
 
-`TWs` _extends_ [`WebSocketLike`](WebSocketLike.md) = [`WebSocketLike`](WebSocketLike.md)
+`TWs` *extends* [`WebSocketLike`](WebSocketLike.md) = [`WebSocketLike`](WebSocketLike.md)
 
 ## Properties
 
@@ -24,7 +24,7 @@ Defined in: [packages/elogs/src/websocket/wrap-ws.ts:11](https://github.com/east
 
 > `optional` **close?**: (`ws`) => `void`
 
-Defined in: [packages/elogs/src/websocket/wrap-ws.ts:15](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/websocket/wrap-ws.ts#L15)
+Defined in: [packages/elogs/src/websocket/wrap-ws.ts:15](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/websocket/wrap-ws.ts#L15)
 
 #### Parameters
 
@@ -36,13 +36,13 @@ Defined in: [packages/elogs/src/websocket/wrap-ws.ts:15](https://github.com/east
 
 `void`
 
----
+***
 
 ### message?
 
 > `optional` **message?**: (`ws`, `message`) => `void`
 
-Defined in: [packages/elogs/src/websocket/wrap-ws.ts:16](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/websocket/wrap-ws.ts#L16)
+Defined in: [packages/elogs/src/websocket/wrap-ws.ts:16](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/websocket/wrap-ws.ts#L16)
 
 #### Parameters
 
@@ -58,13 +58,13 @@ Defined in: [packages/elogs/src/websocket/wrap-ws.ts:16](https://github.com/east
 
 `void`
 
----
+***
 
 ### open?
 
 > `optional` **open?**: (`ws`) => `void`
 
-Defined in: [packages/elogs/src/websocket/wrap-ws.ts:17](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/websocket/wrap-ws.ts#L17)
+Defined in: [packages/elogs/src/websocket/wrap-ws.ts:17](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/websocket/wrap-ws.ts#L17)
 
 #### Parameters
 

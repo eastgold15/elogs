@@ -10,5 +10,19 @@
   "excludePrivate": true,
   "excludeInternal": true,
   "readme": "none",
-  "githubPages": false
+  "githubPages": false,
+  "intentionallyNotExported": [
+    "ErrorConfig",
+    "FileConfig",
+    "FormatConfig",
+    "LogFilter",
+    "LogLevel",
+    "LogRotationConfig",
+    "RequestIdConfig",
+    "RequestScopedLogger",
+    "StartupConfig",
+    "StoreData",
+    "Transport",
+    "TransportsConfig"
+  ]
 }

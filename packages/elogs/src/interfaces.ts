@@ -62,15 +62,15 @@ export interface Transport {
  * @internal
  */
 export interface LogRotationConfig {
-  /** 轮转后是否压缩旧文件 */
+  /** 轮转后是否压缩旧文件(等价于 `compression: 'gzip'`) */
   compress?: boolean;
-  /** 压缩算法 */
+  /** 压缩算法，目前只支持 `'gzip'`(Node 内置 zlib) */
   compression?: "gzip";
   /** 固定间隔轮转，如 `'1d'`、`'12h'` */
   interval?: string;
-  /** 保留的最大文件数量或时长，如 `10` 或 `'7d'` */
-  maxFiles?: number | string;
-  /** 单个日志文件最大体积，如 `'10m'`、`'5k'`，或字节数 */
+  /** 保留的轮转文件数量，如 `7` */
+  maxFiles?: number;
+  /** 单个日志文件最大体积，如 `'10M'`、`'5K'`，或字节数 */
   maxSize?: string | number;
 }
 
@@ -163,12 +163,6 @@ export interface ElogsConfig {
   disableWebSocketLogging?: boolean;
   /** 在日志中显示 IP(x-forwarded-for / x-real-ip) */
   ip?: boolean;
-  /** 目录模式(默认 0o700) */
-  logDirMode?: number;
-  /** 把错误对象的 payload(可能是用户输入)写入 meta,默认 false(防泄露) */
-  logErrorPayload?: boolean;
-  /** 文件模式(默认 0o600) */
-  logFileMode?: number;
   /** 日志文件路径 */
   logFilePath?: string;
   /** 日志级别过滤 */
@@ -177,8 +171,6 @@ export interface ElogsConfig {
   logQueryParams?: boolean;
   /** 日志轮转 */
   logRotation?: LogRotationConfig;
-  /** 自定义 redact key 列表(合并到默认敏感 key) */
-  redactKeys?: string[];
   /** request-id 跟踪 */
   requestId?: boolean | RequestIdConfig;
   /** 服务名(显示在日志中) */
@@ -193,8 +185,6 @@ export interface ElogsConfig {
   startupMessageFormat?: "simple" | "banner";
   /** 透传 transport 列表(emit 用;`transports` 也可以在 root,但 emit 只看 config) */
   transports?: Transport[];
-  /** Transport 错误节流窗口(ms) */
-  transportThrottleMs?: number;
   /**
    * 启用 AsyncLocalStorage,让 `useLogger()` 在深调用栈拿得到 logger。
    *
@@ -252,17 +242,18 @@ export interface CreateElogsOptions {
 // ==========================================
 
 /**
- * Logger 实例，可通过 `store.logger` 访问。
+ * Logger 实例（插件内部使用）。
  *
- * 提供 9 个核心方法用于日志记录、上下文管理和错误处理。
- * 所有日志方法都接收 `Request` 对象，用于自动关联请求 ID 和链路追踪信息。
+ * 面向用户的是 `.derive()` 注入的 `ctx.log`（`RequestScopedLogger`）和导出的
+ * `globalLogger` —— 它们已经绑定当前请求，不需要传 `request`。
+ *
+ * 这里的 `Logger` 方法接收 `Request`，用于自动关联请求 ID 和链路追踪信息。
  *
  * @example
  * ```typescript
- * // 在 Elysia 插件或路由中获取 Logger
- * app.get('/user', ({ request, store }) => {
- *   const logger = store.logger;
- *   logger.info(request, 'Fetching user data', { userId: '123' });
+ * // 用户侧:handler 里直接用 derive 出来的 log
+ * app.get('/user', ({ log }) => {
+ *   log.info('Fetching user data', { userId: '123' });
  * });
  * ```
  * @public
@@ -389,9 +380,9 @@ export interface Logger {
    * @example
    * ```typescript
    * // 在认证中间件中记录用户信息
-   * app.use(({ request, store }) => {
-   *   const user = authenticate(request);
-   *   store.logger.mergeContext(request, {
+   * app.use(({ log }) => {
+   *   const user = authenticate(...);
+   *   log.mergeContext({
    *     userId: user.id,
    *     userRole: user.role,
    *     authenticated: true

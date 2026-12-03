@@ -25,8 +25,8 @@ new Elysia().use(createElogs({ preset: 'prod' }))
 
 | evlog                              | Elogs                                                    |
 | ---------------------------------- | -------------------------------------------------------- |
-| `log.set({ userId: 'x' })`         | `store.logger.mergeContext(request, { userId: 'x' })`    |
-| `log.set({ cart: { total: 99 } })` | `store.logger.mergeContext(request, { cart: { total: 99 } })` |
+| `log.set({ userId: 'x' })`         | `log.mergeContext({ userId: 'x' })`                      |
+| `log.set({ cart: { total: 99 } })` | `log.mergeContext({ cart: { total: 99 } })`              |
 | `useLogger()`                      | handler 里解构 `({ log })`,或开 ALS 后用 `useLogger()`   |
 
 ## 触发 request 日志
@@ -37,10 +37,13 @@ evlog:
 log.emit({ status: 200 })
 ```
 
-Elogs 在 `afterHandle` 钩子里自动写一条 access log。除非你想跳过默认行,否则不用手动 emit:
+Elogs 在 `onAfterHandle` 钩子里自动写一条 access log。除非你想跳过默认行,否则不用手动记录:
 
 ```ts
-store.logger.info(request, 'handled manually')
+app.get('/x', ({ log }) => {
+  log.info('handled manually')  // 手动记录后,插件不再重复写 access log
+  return { ok: true }
+})
 ```
 
 ## AI 指标
@@ -50,9 +53,10 @@ store.logger.info(request, 'handled manually')
 **Elogs**
 
 ```ts
+import { globalLogger } from '@eastgold15/elogs'
 import { mergeAIMetrics } from '@eastgold15/elogs/ai'
 
-mergeAIMetrics(store.logger, request, {
+mergeAIMetrics(globalLogger, {
   model: 'claude-sonnet',
   inputTokens: 100,
   outputTokens: 50,
@@ -62,7 +66,7 @@ mergeAIMetrics(store.logger, request, {
 
 ## Tracing
 
-在 `request` 钩子里用 `injectTraceContext`(见 [OpenTelemetry](/docs/integrations/otel))。
+用 `injectTraceContext(globalLogger)`(见 [OpenTelemetry](/docs/integrations/otel))。
 
 ## Drains vs Transports
 
@@ -83,35 +87,29 @@ createElogs({
 })
 ```
 
-## 数据库错误(Drizzle 翻译)
+## 数据库错误
 
-evlog 时代用 `ErrorMapping` 字典把 Postgres driver code 翻译成 HTTP 状态。Elogs 2.x 改成 Elysia 2 原生 `class extends HTTPError` + `.error(MyClass, fn)`,但保留 `errorMap()` 工厂作为用户工具,翻译后**只影响日志级别**,响应格式仍由你用 Elysia 钩子控制。
+evlog 时代用 `ErrorMapping` 字典把 Postgres driver code 翻译成 HTTP 状态。Elogs 不再翻译错误,只按实际响应状态码记录日志。响应格式请用 Elysia 2 原生方式接管:
 
 ```ts
-import { Elysia, problem } from 'elysia'
-import { createElogs, errorMap } from '@eastgold15/elogs'
-import { translateDrizzleError } from '@eastgold15/elogs/translator'
+import { Elysia, HTTPError, problem } from 'elysia'
+import { createElogs } from '@eastgold15/elogs'
 
-// 方式 1:autoTranslate —— 翻译后只决定日志级别
+class ConflictError extends HTTPError.id('CONFLICT', 409) {}
+
 const app = new Elysia()
-  .use(
-    createElogs({
-      autoTranslate: { db: 'drizzle' }
-    })
+  .use(createElogs())
+  // 必须在路由之前声明
+  .onError(ConflictError, ({ error }) =>
+    problem(409, { detail: error.message })
   )
-  .error('DrizzleError', (ctx) => {
-    const code = (ctx.error as { code?: string }).code ?? 'UNKNOWN'
-    return problem(409, { detail: `duplicate: ${code}` })
+  .get('/users', () => {
+    try {
+      // db query
+    } catch (e) {
+      throw new ConflictError('duplicate key')
+    }
   })
-
-// 方式 2:在路由里手动翻译
-app.get('/users', () => {
-  try {
-    // db query
-  } catch (e) {
-    throw translateDrizzleError(e) // 已经替换成 HTTPError
-  }
-})
 ```
 
-完整 Drizzle 翻译说明、errorMap 用法、`httpError` 工厂见 [Database errors](/docs/features/database-errors)。
+> Elogs 不提供 `errorMap()`、`httpError()`、`isDrizzleError()`、`translateDrizzleError()` —— 这些 1.x API 已移除。

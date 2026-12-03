@@ -5,7 +5,7 @@ const DELIMITERS = /[_-]+/gu;
 const CAMEL_BOUNDARY_1 = /([a-z0-9])([A-Z])/gu;
 const CAMEL_BOUNDARY_2 = /([A-Z])([A-Z][a-z])/gu;
 const APOSTROPHES = /['’]/gu;
-const NON_ALPHANUMERIC = /[^a-z0-9\s]+/g;
+const NON_ALPHANUMERIC = /[^a-z0-9\s]+/gu;
 const WHITESPACE = /\s+/gu;
 
 const normalizeStatusName = (value: string): string => {

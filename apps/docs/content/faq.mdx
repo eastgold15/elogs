@@ -7,34 +7,36 @@ description: Frequently asked questions about Elogs
 
 ### What is Elogs?
 
-Elogs is a high-performance logging plugin for [Elysia.js](https://elysiajs.com/) that provides structured logging powered by [Pino](https://github.com/pinojs/pino). It offers flexible configuration, file logging, and seamless integration with Elysia applications.
+Elogs is a logging plugin for [Elysia.js](https://elysiajs.com/) 2.x. It provides structured request logging, a request-scoped `log`, `X-Request-Id` propagation, file logging with rotation, PII redaction, and custom transports. Console / file / redaction are powered by [@visulima/pail](https://visulima.com/packages/pail/).
 
-### Why use Elogs instead of plain Pino?
+### Why use Elogs instead of a plain logger?
 
 Elogs provides:
+
 - Automatic request/response logging
-- Elysia plugin integration
+- Elysia plugin integration (`.derive()` gives handlers a `log`)
 - Built-in file logging with rotation
+- PII redaction (`autoRedact`)
 - Custom transport support
 - Simple configuration API
 - TypeScript support
 
 ### Is Elogs production-ready?
 
-Yes, Elogs is built for production environments. It's powered by Pino, which is battle-tested in production, and includes features like log rotation, filtering, and transport support.
+Yes. It includes log rotation, level filtering, PII redaction, and transport support. The plugin is a pure observer: logging failures are caught and never affect request handling or error propagation.
 
 ## Installation
 
 ### How do I install Elogs?
 
 ```bash
-bun add @eastgold15/elogs
+bun add @eastgold15/elogs elysia@next
 ```
 
 Or with npm:
 
 ```bash
-npm install @eastgold15/elogs
+npm install @eastgold15/elogs elysia@next
 ```
 
 ### What are the requirements?
@@ -79,16 +81,15 @@ createElogs({
 
 ### How do I configure different settings for development and production?
 
+Use the built-in presets and override what you need:
+
 ```ts
 const isDev = process.env.NODE_ENV === 'development'
 
 createElogs({
+  preset: isDev ? 'dev' : 'prod',
   config: {
-    showStartupMessage: isDev,
-    pino: {
-      level: isDev ? 'debug' : 'info',
-      prettyPrint: isDev
-    }
+    logFilter: { level: isDev ? ['DEBUG', 'INFO', 'WARNING', 'ERROR'] : ['INFO', 'WARNING', 'ERROR'] }
   }
 })
 ```
@@ -98,15 +99,9 @@ createElogs({
 ### How do I access the logger in route handlers?
 
 ```ts
-app.get('/users/:id', ({ store, request }) => {
-  const { logger, pino } = store
-
-  // Use logger helper
-  logger.info(request, 'User accessed')
-
-  // Or use Pino directly
-  pino.info('User accessed')
-
+app.get('/users/:id', ({ log, params }) => {
+  log.mergeContext({ userId: params.id })
+  log.info('User accessed')
   return { user: 'data' }
 })
 ```
@@ -114,10 +109,8 @@ app.get('/users/:id', ({ store, request }) => {
 ### How do I log custom messages?
 
 ```ts
-app.post('/users', ({ store, body, request }) => {
-  const { logger } = store
-
-  logger.info(request, 'Creating user', {
+app.post('/users', ({ log, body }) => {
+  log.info('Creating user', {
     email: body.email
   })
 
@@ -125,59 +118,35 @@ app.post('/users', ({ store, body, request }) => {
 })
 ```
 
-### How do I create child loggers?
+### How do I attach structured data to a request?
+
+Use `log.mergeContext()`. Everything merged appears on the final access log under `context`:
 
 ```ts
-app.get('/orders/:id', ({ store, params }) => {
-  const { pino } = store
-
-  const orderLogger = pino.child({
-    orderId: params.id,
-    module: 'order-service'
-  })
-
-  orderLogger.info('Processing order')
-
+app.get('/orders/:id', ({ log, params }) => {
+  log.mergeContext({ orderId: params.id, module: 'order-service' })
   return getOrder(params.id)
 })
 ```
 
-### How do I use the logger outside of Elysia routes (in services, background jobs, etc.)?
+### How do I log outside of Elysia routes (services, background jobs, etc.)?
 
-**Use `store.pino` directly** for logging outside of HTTP request context:
+Use the exported `globalLogger`. Inside a request scope it automatically associates the current request; outside one it degrades to direct output:
 
 ```ts
-// logger.ts
-import { createElogs } from '@eastgold15/elogs'
-
-export const elogsIns = createElogs({
-  config: {
-    logFilePath: './logs/app.log',
-    pino: {
-      level: 'info',
-      base: { service: 'my-api' }
-    }
-  }
-})
-
-// Export Pino for standalone use
-export const logger = elogsIns.store.pino
-
 // services/user.service.ts
-import { logger } from '../logger'
+import { globalLogger } from '@eastgold15/elogs'
 
 export class UserService {
   async createUser(data: any) {
-    logger.info({ userId: data.id }, 'Creating user')
+    globalLogger.info('Creating user', { userId: data.id })
     // ... business logic
-    logger.info({ userId: data.id }, 'User created successfully')
+    globalLogger.info('User created successfully', { userId: data.id })
   }
 }
 ```
 
-**Why can't I use `store.logger` outside routes?**
-
-`store.logger` methods (`.info()`, `.debug()`, `.warn()`, `.error()`) require a `Request` object because they're designed specifically for HTTP request logging with context like method, pathname, IP, and duration. For general-purpose logging, use `store.pino` instead.
+The request-scoped `log` requires a `Request` (method, pathname, IP, duration), which is why it only exists inside handlers.
 
 ## File Logging
 
@@ -193,20 +162,20 @@ createElogs({
 
 ### How does log rotation work?
 
-Log rotation automatically manages log file sizes and retention:
-
 ```ts
 logRotation: {
-  maxSize: '10m',    // Rotate when file reaches 10MB
-  interval: '1d',    // Also rotate daily
-  maxFiles: '7d',   // Keep logs for 7 days
-  compress: true     // Compress rotated logs
+  maxSize: '10M',  // rotate when the file reaches 10MB
+  interval: '1d',  // also rotate daily
+  maxFiles: 7,     // keep the 7 most recent rotated files
+  compress: true   // gzip rotated files
 }
 ```
 
+Size units are case-sensitive: `B` / `K` / `M` / `G`.
+
 ### Can I use multiple log files?
 
-Currently, Elogs supports a single log file path. For multiple files, use custom transports.
+Currently Elogs supports a single log file path. For multiple destinations, use custom transports.
 
 ## Transports
 
@@ -215,7 +184,6 @@ Currently, Elogs supports a single log file path. For multiple files, use custom
 ```ts
 const myTransport = {
   log: async (level, message, meta) => {
-    // Your logging logic here
     await sendToService(level, message, meta)
   }
 }
@@ -229,7 +197,7 @@ createElogs({
 
 ### Can I use multiple transports?
 
-Yes, you can use multiple transports:
+Yes:
 
 ```ts
 createElogs({
@@ -247,76 +215,70 @@ createElogs({
 
 ### What is the performance impact?
 
-Elogs is built on Pino, one of the fastest Node.js loggers. The performance impact is minimal, especially when using async transports.
+Console and file output are handled by `@visulima/pail`; transports are fire-and-forget and never block the request path. The impact is minimal, especially when filtering to the levels you actually need.
 
 ### Should I use file logging in production?
 
-File logging is recommended for production environments. Use log rotation to manage disk space and consider compression for space savings.
+File logging is fine for production. Use rotation to manage disk space and compression for space savings.
 
 ### How do I reduce logging overhead?
 
-- Use log filtering to log only important events
+- Use `logFilter` to log only important levels
 - Use appropriate log levels
-- Consider using transports for high-volume scenarios
-- Disable pretty printing in production
+- Consider transports for high-volume scenarios
+- Keep `autoRedact` on only when you actually need it (it walks metadata)
 
 ## Troubleshooting
 
-### IP logging shows empty or IP is not appearing
+### IP is empty or not appearing
 
-The `{ip}` placeholder reads from `x-forwarded-for` (first IP in the list) or `x-real-ip` headers. These are set by reverse proxies and load balancers. When testing on localhost or over a LAN without a proxy, these headers are not set, so the IP field will be empty.
+Enable it first:
 
-**To test IP logging locally:**
+```ts
+createElogs({ config: { ip: true } })
+```
+
+The IP is read from `x-forwarded-for` (first IP in the list) or `x-real-ip`. These headers are set by reverse proxies and load balancers. On localhost without a proxy they are absent.
+
+**To test locally:**
+
 ```bash
 curl -H 'x-real-ip: 1.2.3.4' http://localhost:3000/
 ```
 
-In production behind nginx, Caddy, Cloudflare, or similar, the proxy typically sets these headers and IP logging works as expected.
-
 ### Logs are not appearing
 
 Check:
-1. Log level configuration
-2. Log filter settings
-3. Output control settings (`disableInternalLogger`, `disableFileLogging`)
+
+1. Log level / filter settings (`logFilter.level`, `logLevel`)
+2. Output control (`disableInternalLogger`, `disableFileLogging`, `useTransportsOnly`)
+3. That the plugin is registered before your routes
 4. File permissions for file logging
 
 ### File rotation is not working
 
 Ensure:
+
 1. `logFilePath` is set
-2. File has write permissions
+2. The process has write permission
 3. `maxSize` or `interval` is configured
 4. Check console for rotation errors
 
-### Pino pretty printing not working
+### Console output is not colored
 
-Make sure:
-1. `pino.prettyPrint` is set to `true`
-2. You're in development mode (pretty printing is typically disabled in production)
-3. You have `pino-pretty` installed if using transport-based pretty printing
+Color is auto-detected from TTY. When output is piped (CI, `| tee`, systemd), colors are disabled by design.
 
 ### Transports are not receiving logs
 
 Check:
-1. Transport is properly configured
-2. Transport `log` method is not throwing errors
-3. `useTransportsOnly` is not conflicting with other settings
-4. Check console for transport errors
 
-### customLogFormat is not working for error logs
+1. Transport is configured under `config.transports`
+2. `useTransportsOnly` / `disableInternalLogger` are not filtering out everything
+3. Transport `log` method is not throwing — errors are swallowed and rate-limited to one `console.error` per 5s per transport
 
-Ensure you're using Elogs v6.0.2 or later. Earlier versions had a bug where error logs ignored the `customLogFormat` configuration and used a hardcoded format instead. This has been fixed in version 6.0.2+.
+### `.onError()` is not firing
 
-**Before (v6.0.1 and earlier):**
-```
-ERROR POST /api/users Validation failed
-```
-
-**After (v6.0.2+ with customLogFormat):**
-```json
-{"level": "ERROR", "message": "Validation failed", "method": "POST", "pathname": "/api/users", "status": "400"}
-```
+In Elysia 2, `.onError()` must be declared **before** route registration. See [Elysia 2 适配](/docs/elysia-2).
 
 ## Migration
 
@@ -324,12 +286,12 @@ ERROR POST /api/users Validation failed
 
 1. Install Elogs
 2. Replace your logging setup with `createElogs()`
-3. Update log calls to use `store.logger` or `store.pino`
+3. Update log calls to use `({ log })` in handlers or `globalLogger` outside requests
 4. Configure transports if needed
 
 ### Is Elogs backward compatible?
 
-Elogs maintains backward compatibility within major versions. Check the changelog for breaking changes between versions.
+Elogs maintains backward compatibility within major versions. Version 2.0 targets Elysia 2 and removes the 1.x error-translator and Pino APIs — see [Elysia 2 适配](/docs/elysia-2) for the full removal list.
 
 ## Support
 
@@ -341,6 +303,7 @@ Elogs maintains backward compatibility within major versions. Check the changelo
 ### How do I report a bug?
 
 Open an issue on [GitHub](https://github.com/eastgold15/elogs/issues) with:
+
 - Description of the issue
 - Steps to reproduce
 - Expected behavior

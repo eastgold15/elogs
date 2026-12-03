@@ -11,14 +11,15 @@ Elogs 提供子路径 `@eastgold15/elogs/ai`,用 `mergeAIMetrics` 把 LLM/AI SDK
 
 ```ts
 import { Elysia } from 'elysia'
-import { createElogs } from '@eastgold15/elogs'
+import { createElogs, globalLogger } from '@eastgold15/elogs'
+import { globalLogger } from '@eastgold15/elogs'
 import { mergeAIMetrics } from '@eastgold15/elogs/ai'
 
 const app = new Elysia()
   .use(createElogs())
-  .post('/chat', ({ request, store }) => {
+  .post('/chat', () => {
     // 在 AI SDK 调用之后:
-    mergeAIMetrics(store.logger, request, {
+    mergeAIMetrics(globalLogger, {
       model: 'claude-sonnet',
       provider: 'anthropic',
       inputTokens: 1200,
@@ -37,8 +38,7 @@ const app = new Elysia()
 
 ```ts
 function mergeAIMetrics(
-  logger: Pick<Logger, 'mergeContext'>,
-  request: Request,
+  logger: Pick<GlobalLogger, 'getContext' | 'mergeContext'>,
   metrics: AIMetrics
 ): void
 
@@ -68,21 +68,22 @@ interface AIMetrics {
 }
 ```
 
-`mergeAIMetrics` 调用 `logger.mergeContext(request, { ai: { ...metrics } })`。指标是**合并**而不是替换,多次调用只覆盖传入的 key;没传的 key 保留前值。传入空对象(`{}`)会被直接跳过,不写入 context。
+`mergeAIMetrics` 先读当前 `context.ai`,再合并本次传入的 key 写回。指标是**合并**而不是替换,多次调用只覆盖传入的 key;没传的 key 保留前值。传入空对象(`{}`)会被直接跳过,不写入 context。
 
 ## 完整示例(Anthropic)
 
 ```ts
 import { Anthropic } from '@anthropic-ai/sdk'
 import { Elysia } from 'elysia'
-import { createElogs } from '@eastgold15/elogs'
+import { createElogs, globalLogger } from '@eastgold15/elogs'
+import { globalLogger } from '@eastgold15/elogs'
 import { mergeAIMetrics } from '@eastgold15/elogs/ai'
 
 const anthropic = new Anthropic()
 
 const app = new Elysia()
   .use(createElogs())
-  .post('/chat', async ({ request, store }) => {
+  .post('/chat', async () => {
     const start = performance.now()
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-5',
@@ -90,7 +91,7 @@ const app = new Elysia()
       messages: [{ role: 'user', content: 'Hello' }],
     })
 
-    mergeAIMetrics(store.logger, request, {
+    mergeAIMetrics(globalLogger, {
       finishReason: response.stop_reason ?? undefined,
       inputTokens: response.usage.input_tokens,
       model: response.model,
@@ -110,6 +111,7 @@ const app = new Elysia()
 Vercel AI SDK 或 Anthropic streaming 场景下,可以同时记首块延迟和总耗时:
 
 ```ts
+import { globalLogger } from '@eastgold15/elogs'
 import { mergeAIMetrics } from '@eastgold15/elogs/ai'
 
 const start = performance.now()
@@ -124,7 +126,7 @@ for await (const event of stream) {
 
 const final = await stream.finalMessage()
 
-mergeAIMetrics(store.logger, request, {
+mergeAIMetrics(globalLogger, {
   inputTokens: final.usage.input_tokens,
   model: final.model,
   msToFinish: performance.now() - start,
@@ -140,10 +142,11 @@ mergeAIMetrics(store.logger, request, {
 `mergeAIMetrics` 是合并语义,不会替换整个 `ai` 对象。多次 LLM 调用可以独立记,字段自动按 key 合并:
 
 ```ts
+import { globalLogger } from '@eastgold15/elogs'
 import { mergeAIMetrics } from '@eastgold15/elogs/ai'
 
 // 第一次调用
-mergeAIMetrics(store.logger, request, {
+mergeAIMetrics(globalLogger, {
   calls: 1,
   inputTokens: 800,
   model: 'claude-sonnet',
@@ -153,7 +156,7 @@ mergeAIMetrics(store.logger, request, {
 })
 
 // 第二次调用 —— 只覆盖 calls 和 token 数字,model/provider 仍在
-mergeAIMetrics(store.logger, request, {
+mergeAIMetrics(globalLogger, {
   calls: 2,
   inputTokens: 600,
   outputTokens: 150,

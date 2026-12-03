@@ -16,12 +16,17 @@
  */
 
 import { createPail } from "@visulima/pail";
-import { createRequestContextStore } from "./context/request-context";
+import {
+  createRequestContextStore,
+  type RequestContextStore,
+} from "./context/request-context";
 import { requestStorage } from "./context/storage";
 import type { CreateElogsOptions, GlobalLogger, Logger } from "./interfaces";
 import { createLogger } from "./logger";
 
 let globalLoggerImpl: GlobalLogger | undefined;
+let globalRawLogger: Logger | undefined;
+let globalRawOptions: CreateElogsOptions | undefined;
 const globalContextStore = createRequestContextStore();
 let hasWarnedNoRequest = false;
 
@@ -136,9 +141,27 @@ export const initGlobalLogger = (
   }
   const logger = createLogger(options, undefined, contextStore);
   const impl = wrap(logger);
+  globalRawLogger = logger;
+  globalRawOptions = options;
   setGlobalLogger(impl);
   return impl;
 };
+
+/**
+ * 插件内部对象(原始 Logger / context store / options)。
+ *
+ * 给 `createWsHandlerWrapper` 之类"拿不到插件实例字段"的入口兜底使用。
+ * @internal
+ */
+export const getGlobalLoggerInternals = (): {
+  contextStore: RequestContextStore;
+  logger?: Logger;
+  options?: CreateElogsOptions;
+} => ({
+  contextStore: globalContextStore,
+  logger: globalRawLogger,
+  options: globalRawOptions,
+});
 
 /** @internal */
 export const isGlobalLoggerInitialized = (): boolean =>
@@ -147,6 +170,8 @@ export const isGlobalLoggerInitialized = (): boolean =>
 /** @internal — 主要用于测试 */
 export const resetGlobalLogger = (): void => {
   globalLoggerImpl = undefined;
+  globalRawLogger = undefined;
+  globalRawOptions = undefined;
   globalLogger = undefined as unknown as GlobalLogger;
   hasWarnedNoRequest = false;
 };

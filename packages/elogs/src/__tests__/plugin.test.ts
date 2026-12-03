@@ -57,6 +57,22 @@ describe("request-id", () => {
     expect(res.headers.get("x-request-id")).toBeTruthy();
   });
 
+  it("错误响应也回显 X-Request-Id", async () => {
+    const app = new Elysia()
+      .use(
+        createElogs({
+          config: { disableInternalLogger: true, requestId: true },
+        })
+      )
+      .get("/fail", () => {
+        throw new NotFound("not found");
+      });
+
+    const res = await handle(app, "/fail");
+    expect(res.status).toBe(404);
+    expect(res.headers.get("x-request-id")).toBeTruthy();
+  });
+
   it("透传客户端传入的 X-Request-Id", async () => {
     const app = new Elysia()
       .use(

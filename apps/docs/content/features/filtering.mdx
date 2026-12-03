@@ -1,9 +1,9 @@
 ---
 title: Log Filtering
-description: Filter logs based on level, output sink, and transport predicates
+description: Filter logs based on level and output sink
 ---
 
-Elogs 的过滤分三层:**级别白名单**(`logFilter`)、**输出 sink 开关**(`disableInternalLogger` / `disableFileLogging` / `useTransportsOnly`)、以及 **transport 谓词过滤**(`filter` 组合器)。三层互不重叠,按需组合。
+Elogs 的过滤分两层:**级别白名单**(`logFilter`)、**输出 sink 开关**(`disableInternalLogger` / `disableFileLogging` / `useTransportsOnly`)。更复杂的谓词过滤请在 transport 内部自己做。
 
 ## 级别白名单
 
@@ -32,7 +32,7 @@ createElogs({
 createElogs({ logLevel: ['ERROR'] })
 ```
 
-两个字段独立检查 —— 同时设置时取并集(任一放行即通过)。详见 [Log Levels](/docs/features/log-levels)。
+两个字段独立检查 —— 同时设置时取交集(两边都放行才通过)。详见 [Log Levels](/docs/features/log-levels)。
 
 ## 输出 sink 开关
 
@@ -90,50 +90,33 @@ createElogs({
 
 `sinks` 在 logger 初始化时一次性 resolve,后续 `emit` 不再二次判断 —— 开销可忽略。
 
-## Transport 谓词过滤
+## Transport 层过滤
 
-`logFilter` 只过滤 **级别**。如果想按 HTTP method / path / status 过滤,你需要把 `filter` 组合器套在 transport 上 —— 这是在 transport 层做自定义谓词的标准方式。
+`logFilter` 只过滤 **级别**。想按 HTTP method / path / status 过滤,在 transport 自己的 `log` 方法里判断即可 —— `meta` 包含 `pathname` / `method` / `status` / `durationMs` / `requestId` 等:
 
 ```ts
-import { createElogs, filter } from '@eastgold15/elogs'
 import type { Transport } from '@eastgold15/elogs'
 
-const consoleT: Transport = {
-  log: (level, message, meta) => {
-    console.log(`[${level}] ${message}`, meta)
+const alertingTransport: Transport = {
+  log: (_level, _message, meta) => {
+    // 只转发 5xx + 慢请求
+    if (typeof meta?.status === 'number' && meta.status >= 500) {
+      sendToAlerting(meta)
+    }
   },
 }
 
-createElogs({
-  config: {
-    transports: [
-      // 只转发 POST 请求到外部聚合
-      filter((_level, _message, meta) => {
-        return meta?.method === 'POST'
-      }, consoleT),
-    ],
+const metricsTransport: Transport = {
+  log: (_level, _message, meta) => {
+    // 排除健康检查路径
+    if (!String(meta?.pathname ?? '').startsWith('/health')) {
+      metrics.increment('requests')
+    }
   },
-})
+}
 ```
 
-`filter(predicate, transport)` 的 `predicate` 签名是 `(level, message, meta) => boolean`,`meta` 包含 `pathname` / `method` / `status` / `durationMs` / `requestId` 等。可以基于 `meta` 任意组合:
-
-```ts
-// 只记录 5xx + 慢请求
-filter(
-  (_lvl, _msg, meta) =>
-    typeof meta?.status === 'number' && meta.status >= 500,
-  alertingTransport
-)
-
-// 排除健康检查路径
-filter(
-  (_lvl, _msg, meta) => !meta?.pathname?.startsWith('/health'),
-  metricsTransport
-)
-```
-
-`filter` 是纯组合器,可以跟 `tee` / `sample` / `tap` / `batch` 任意堆叠。详见 [Custom Transports](/docs/features/transports#filter--谓词过滤)。
+不同下游需要不同的过滤规则时,把它们拆成多个 transport,各自决定收什么。
 
 ## 按环境过滤
 
@@ -151,14 +134,13 @@ createElogs({
 ## 最佳实践
 
 - **生产只接外部聚合器** —— `useTransportsOnly: true` + transport 列表,避免本地双写
-- **告警只关心 ERROR** —— transport 层用 `filter((lvl) => lvl === 'ERROR', alerter)` 而不是改全局 `logFilter`(否则会同时关掉 metrics)
+- **告警只关心 ERROR** —— 在告警 transport 内部判断 `level === 'ERROR'`,而不是改全局 `logFilter`(否则会同时关掉 metrics)
 - **过滤逻辑写在 transport 层,不是全局** —— 不同的下游需要不同的过滤规则(告警 / 聚合 / metrics 各自一套)
 - **敏感路由靠 `autoRedact`,不是过滤** —— 过滤是"不输出这条",`autoRedact` 是"输出但把敏感字段替换"。前者丢信息,后者脱敏
-- **状态码 / method / path 不在 `logFilter` 里** —— API 表面只有 `level`;复杂过滤用 transport + `filter` 组合器
+- **状态码 / method / path 不在 `logFilter` 里** —— API 表面只有 `level`
 
 ## API 参考
 
-- [`LogFilter`](https://elogs.vercel.app/api/types#log-filter) — `{ level?: LogLevel[] }`
-- [`ElogsConfig.logFilter`](https://elogs.vercel.app/api/configuration#elogs-config) / `disableInternalLogger` / `disableFileLogging` / `useTransportsOnly`
-- [`CreateElogsOptions.logLevel`](https://elogs.vercel.app/api/configuration#create-elogs-options) — 根级别名
-- [`filter`](/docs/features/transports#filter--谓词过滤) — transport 组合器
+- [`LogFilter`](/docs/configuration#logfilter) — `{ level?: LogLevel[] }`
+- [`ElogsConfig.logFilter`](/docs/configuration#logfilter) / `disableInternalLogger` / `disableFileLogging` / `useTransportsOnly`
+- [`CreateElogsOptions.logLevel`](/docs/configuration#loglevel根级简写) — 根级别名

@@ -1,6 +1,6 @@
 **@eastgold15/elogs**
 
----
+***
 
 # @eastgold15/elogs
 
@@ -8,7 +8,6 @@
 
 - [AIMetrics](interfaces/AIMetrics.md)
 - [CreateElogsOptions](interfaces/CreateElogsOptions.md)
-- [DrizzleLikeError](interfaces/DrizzleLikeError.md)
 - [ElogsConfig](interfaces/ElogsConfig.md)
 - [GlobalLogger](interfaces/GlobalLogger.md)
 - [Logger](interfaces/Logger.md)
@@ -27,20 +26,15 @@
 ## Variables
 
 - [globalLogger](variables/globalLogger.md)
-- [pino](variables/pino.md)
 - [requestStorage](variables/requestStorage.md)
 
 ## Functions
 
 - [createElogs](functions/createElogs.md)
 - [createWsHandlerWrapper](functions/createWsHandlerWrapper.md)
-- [errorMap](functions/errorMap.md)
-- [httpError](functions/httpError.md)
 - [initGlobalLogger](functions/initGlobalLogger.md)
 - [injectTraceContext](functions/injectTraceContext.md)
-- [isDrizzleError](functions/isDrizzleError.md)
 - [mergeAIMetrics](functions/mergeAIMetrics.md)
 - [registerPreset](functions/registerPreset.md)
 - [setGlobalLogger](functions/setGlobalLogger.md)
-- [translateDrizzleError](functions/translateDrizzleError.md)
 - [useLogger](functions/useLogger.md)

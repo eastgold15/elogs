@@ -1,6 +1,6 @@
 {
   "name": "@eastgold15/elogs",
-  "version": "2.0.1",
+  "version": "2.0.0-rc.6",
   "description": "🦊 Elogs is a logger for Elysia 2.0",
   "keywords": [
     "elogs",
@@ -19,7 +19,6 @@
   "author": "eastgold15 <1960825664@qq.com>",
   "sideEffects": false,
   "type": "module",
-
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
@@ -46,6 +45,8 @@
     "build": "tsdown ",
     "clean": "git clean -fdx .turbo dist node_modules coverage",
     "dev": "tsdown --watch",
+    "login": "npm login --registry https://registry.npmjs.org",
+    "publish": " bun publish --access public --registry https://registry.npmjs.org/ --tag latest",
     "test": "bun test",
     "test:coverage": "bun test --coverage --coverage-reporter=lcov",
     "tsc:build": "tsc",

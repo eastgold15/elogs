@@ -1,4 +1,7 @@
 import { defineConfig } from "blume";
+import { script } from "blume/analytics";
+import { vercel } from "blume/deploy";
+import { filesystem, githubReleases } from "blume/sources";
 
 // The pre-blume site (Next.js + Fumadocs) served every docs page from the
 // root, e.g. /introduction and /features/log-levels. Those URLs are indexed
@@ -19,7 +22,6 @@ const legacyDocsPaths = [
   "usage",
   "features/file-logging",
   "features/filtering",
-  "features/formatting",
   "features/log-levels",
   "features/log-rotation",
   "features/presets",
@@ -30,88 +32,59 @@ const legacyDocsPaths = [
   "features/websocket",
   "integrations/ai",
   "integrations/otel",
-  "integrations/pino",
 ];
 
 export default defineConfig({
-  analytics: {
-    scripts: [
-      {
-        attributes: {
-          "data-client-id": "da244eb8-365e-4cc4-a869-8fdc146ea465",
-          "data-track-attributes": "true",
-          "data-track-errors": "true",
-          "data-track-hash-changes": "true",
-          "data-track-interactions": "true",
-          "data-track-outgoing-links": "true",
-          "data-track-web-vitals": "true",
-        },
-        src: "https://cdn.databuddy.cc/databuddy.js",
-        strategy: "async",
+  analytics: [
+    script({
+      attributes: {
+        "data-client-id": "da244eb8-365e-4cc4-a869-8fdc146ea465",
+        "data-track-attributes": "true",
+        "data-track-errors": "true",
+        "data-track-hash-changes": "true",
+        "data-track-interactions": "true",
+        "data-track-outgoing-links": "true",
+        "data-track-web-vitals": "true",
       },
-    ],
-  },
+      src: "https://cdn.databuddy.cc/databuddy.js",
+      strategy: "async",
+    }),
+  ],
   content: {
-    // Two filesystem sources split the same `content/` tree. Blume resolves
-    // entry IDs as `relative(collectionBase, sourcePath)`, where collectionBase
-    // for >1 filesystem source is `content.root` (set to "content" here). Every
-    // source must therefore also root at `content/`, and the per-source
-    // `include` globs partition ownership. The api source has no `prefix`, so
-    // its `ref` (e.g. `api/configuration.mdx`) is used as-is → route
-    // `/api/configuration` after `mapRoute`. The docs source uses prefix
-    // `docs` so `comparison.mdx` → `/docs/comparison`. The api tab path
-    // `/api` resolves to `api/index.mdx` via the docs-collection glob loader,
-    // whose base is the shared `content/` directory.
-    root: "content",
     sources: [
-      // Hand-written guide under /docs. Excludes the `api/` subdirectory and
-      // `meta.ts` so each file is owned by exactly one source and meta
-      // files don't become pages.
-      {
+      filesystem({
         exclude: ["**/meta.ts"],
         include: ["!(api)/**"],
         prefix: "docs",
         root: "content",
-        type: "filesystem",
-      },
-      // Auto-generated API reference (typedoc) lives at /api, separate
-      // from the hand-written guide at /docs — different ownership,
-      // different review cadence, different failure mode. No prefix: the
-      // api/ folder is already in the ref, so we don't want it doubled.
-      {
+      }),
+      filesystem({
         exclude: ["**/meta.ts"],
         include: ["api/**"],
         root: "content",
-        type: "filesystem",
-      },
-      // Elogs's GitHub releases become the changelog timeline at /changelog
-      // (each release is a type:changelog entry). Set GITHUB_TOKEN in CI to
-      // avoid rate limits; a failed fetch degrades to an empty changelog.
-      {
+      }),
+      githubReleases({
         owner: "eastgold15",
         prefix: "changelog",
         repo: "elogs",
-        type: "github-releases",
-      },
+      }),
     ],
   },
-  deployment: {
-    adapter: "vercel",
-  },
+  deployment: vercel(),
   description:
     "The logger for Elysia.js — simple and easy to use, beautiful and powerful",
   github: {
     owner: "eastgold15",
     repo: "elogs",
   },
-  lastModified: true,
+  lastModified: "git",
   logo: {
     href: "/",
     image: "/icon.png",
     text: "Elogs",
   },
   markdown: {
-    codeBlocks: {
+    code: {
       theme: {
         dark: "vesper",
         light: "github-light",
@@ -142,6 +115,10 @@ export default defineConfig({
       from: `/${path}`,
       to: `/docs/${path}`,
     })),
+    // Pages removed in 2.0 — keep old links alive.
+    { from: "/docs/features/database-errors", to: "/docs/elysia-2" },
+    { from: "/docs/features/formatting", to: "/docs/configuration" },
+    { from: "/docs/integrations/pino", to: "/docs/configuration" },
     { from: "/api-reference", to: "/api" },
     { from: "/docs/api", to: "/api" },
     { from: "/docs/reference", to: "/api" },

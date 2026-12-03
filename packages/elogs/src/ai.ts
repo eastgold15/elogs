@@ -30,11 +30,14 @@ export interface AIMetrics {
  * @public
  */
 export const mergeAIMetrics = (
-  logger: Pick<GlobalLogger, "mergeContext">,
+  logger: Pick<GlobalLogger, "getContext" | "mergeContext">,
   metrics: AIMetrics
 ): void => {
   if (Object.keys(metrics).length === 0) {
     return;
   }
-  logger.mergeContext({ ai: metrics });
+  // context store 是浅合并,直接 merge { ai: metrics } 会整个替换 ai。
+  // 这里先把已有 ai 读出来再合并,多次调用才能各字段累加。
+  const existing = logger.getContext().ai as AIMetrics | undefined;
+  logger.mergeContext({ ai: { ...existing, ...metrics } });
 };

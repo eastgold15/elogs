@@ -1,6 +1,6 @@
 [**@eastgold15/elogs**](../README.md)
 
----
+***
 
 [@eastgold15/elogs](../README.md) / globalLogger
 
@@ -8,6 +8,6 @@
 
 > **globalLogger**: [`GlobalLogger`](../interfaces/GlobalLogger.md)
 
-Defined in: [packages/elogs/src/global-logger.ts:168](https://github.com/eastgold15/elogs/blob/f3e1df2d248ac19dd1dc03b0cb734cf780f1cf11/packages/elogs/src/global-logger.ts#L168)
+Defined in: [packages/elogs/src/global-logger.ts:125](https://github.com/eastgold15/elogs/blob/4012ee1db82f00784d1dc520267f5461de48a5a6/packages/elogs/src/global-logger.ts#L125)
 
-全局 Logger 实例,通过 `import { globalLogger } from "@eastgold15/elogs"` 拿到。
+全局 Logger 实例。@public

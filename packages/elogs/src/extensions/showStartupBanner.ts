@@ -10,7 +10,9 @@ export const startServer = (
   server: { port?: number; hostname?: string; protocol?: string | null },
   options: CreateElogsOptions
 ): void => {
-  const showStartupMessage = options.startup?.show ?? true;
+  // 新写法走 config.*,root-level `startup` 保留为 legacy 别名(优先)
+  const showStartupMessage =
+    options.startup?.show ?? options.config?.showStartupMessage ?? true;
   if (!showStartupMessage) {
     return;
   }
@@ -23,7 +25,8 @@ export const startServer = (
   const url = `${protocol}://${hostname}:${port}`;
   const message = `🦊 Elysia is running at ${url}`;
 
-  const format = options.startup?.format ?? "banner";
+  const format =
+    options.startup?.format ?? options.config?.startupMessageFormat ?? "banner";
   if (format === "simple") {
     console.log(message);
     return;
